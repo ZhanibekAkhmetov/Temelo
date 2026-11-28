@@ -390,7 +390,7 @@ current implementation status.
       narrow web and desktop web — before anything is public: flows, copy in
       all three languages, accessibility, error states and edge cases, with
       what it finds fixed or written down.
-      *Status: done in code; the phone checklist below is the developer's.*
+      *Status: done; phone checklist passed on a physical phone.*
       One app menu: the phone's Settings screen is gone, and the ≡ on the
       week opens the desktop sidebar's contents as a drawer
       (`features/menu/AppMenu`, drawn by `DesktopSidebar` and `MenuDrawer`) —
@@ -423,7 +423,15 @@ current implementation status.
       dev-only route and the back fallback. Phone checklist: in a development
       build, open the drawer, change each setting, open About and Delete all
       data's confirmation (Cancel), swipe it closed and press Back; check the
-      hyphenated class names. Still deliberate, for the developer to decide:
+      hyphenated class names. Run on a phone with the existing development
+      build (no new native build — the release review changed JavaScript
+      only): every menu setting took effect at once, picking a date moved the
+      week, the timetable row and All timetables returned with Back, Delete
+      all data's Cancel left the data in place, the drawer closed by swipe,
+      Back and the scrim, and long class names broke with a hyphen. The web
+      app on a phone's browser waits for 14.9: its storage needs a secure
+      (`https`) page, which a computer's Wi-Fi address is not. Still
+      deliberate, for the developer to decide:
       a short academic day is drawn at the readable period height and centred,
       which leaves a band above and below it on a tall phone; and six
       dependencies the source does not import (`@expo/ui`, `expo-device`,
