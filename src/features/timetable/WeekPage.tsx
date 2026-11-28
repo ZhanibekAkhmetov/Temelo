@@ -265,9 +265,8 @@ function WeekPageComponent({
                  */}
                 <View style={styles.dateBadge} collapsable={false}>
                   <View
-                    pointerEvents="none"
                     collapsable={false}
-                    style={[styles.todayDisc, { backgroundColor: colors.accent, opacity: isToday ? 1 : 0 }]}
+                    style={[styles.noPointer, styles.todayDisc, { backgroundColor: colors.accent, opacity: isToday ? 1 : 0 }]}
                   />
                   <Text
                     style={[
@@ -451,7 +450,7 @@ const PeriodLine = memo(function PeriodLine({
   thickness: number;
 }) {
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: index * slotHeight.get() }] }));
-  return <Animated.View pointerEvents="none" style={[styles.periodLine, { borderTopWidth: thickness, borderColor: color }, style]} />;
+  return <Animated.View style={[styles.noPointer, styles.periodLine, { borderTopWidth: thickness, borderColor: color }, style]} />;
 })
 
 /**
@@ -486,8 +485,7 @@ const ColumnRule = memo(function ColumnRule({
   }));
   return (
     <Animated.View
-      pointerEvents="none"
-      style={[styles.columnRule, { borderLeftWidth: thickness, borderColor: color }, style]}
+      style={[styles.noPointer, styles.columnRule, { borderLeftWidth: thickness, borderColor: color }, style]}
     />
   );
 })
@@ -519,7 +517,7 @@ function NowLine({
     };
   });
   return (
-    <Animated.View pointerEvents="none" style={[styles.nowLine, style]}>
+    <Animated.View style={[styles.noPointer, styles.nowLine, style]}>
       <View style={[styles.nowDot, { backgroundColor: color }]} />
       <View style={[styles.nowRule, { backgroundColor: color }]} />
     </Animated.View>
@@ -527,6 +525,10 @@ function NowLine({
 }
 
 const styles = StyleSheet.create({
+  /** Drawn only: touches pass straight through to what is underneath. */
+  noPointer: {
+    pointerEvents: "none",
+  },
   page: {
     position: "absolute",
     left: 0,

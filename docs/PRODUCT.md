@@ -117,13 +117,31 @@ A **course** (e.g. "Mathematics") is a reusable entity, independent of any
 single placement. The same course can be placed into multiple weekly slots
 without re-entering its name, room, or teacher each time.
 
+## The app menu
+
+One menu holds everything about the app that is a single choice, on every
+platform: the ≡ at the top left of the week opens it as a drawer on a phone (and
+in a narrow browser window), and on a desktop it is the sidebar beside the
+week. In order:
+
+- A month to jump through — tap a date and the week containing it is shown.
+- **Timetable** — the current timetable (its own screen: name, start, days,
+  academic day, sharing, archiving) and All timetables.
+- **View** — which days are shown, and the vertical or horizontal layout.
+- **General** — appearance (system, light, dark) and language.
+- **Reminders** — the default lead time for new classes.
+- **About Temelo**, which also holds Delete all data.
+
+Every choice applies the moment it is made; there is no separate Settings
+screen and no Save.
+
 ## Timetable lifecycle
 
 A user has **one active timetable** and **zero or more archived timetables**.
 
 - The active timetable is the one being used. Its name, the days it shows and
-  its academic day are edited on its own screen, reached from a single row in
-  Settings.
+  its academic day are edited on its own screen, reached from the timetable
+  row at the top of the app menu.
 - Archiving it preserves everything in it — classes, recurrence, exceptions,
   colours, per-class reminders — moves it to the archived list, and stops its
   reminders while it is there. It can be restored later.
@@ -239,7 +257,7 @@ Share → Temelo → what is in the file → Import → "Timetable imported" →
 ```
 
 - It is **not** the app. There is no navigation out of it — no Today, no
-  Settings, no Timetables — because it is an errand, not a visit. Done returns
+  menu, no Timetables — because it is an errand, not a visit. Done returns
   the user to whatever app they shared from.
 - It shows the same preview the Import button shows, including the name the
   local copy will actually be created under, and nothing is written until the
@@ -290,8 +308,9 @@ These are directions the product may grow into, not commitments for the
 current build:
 
 - A desktop-oriented web application. *(In progress — milestone 14: the same
-  app runs in a desktop browser, local-first, with a desktop layout. Not yet
-  hosted; no reminders on web.)*
+  app runs in a browser, local-first, with a desktop layout on a wide window
+  and the phone layout on a phone, where it can be added to the home screen —
+  the way to use Temelo on an iPhone. Not yet hosted; no reminders on web.)*
 - Synchronization between a user's devices.
 - Optional accounts, used only to enable synchronization.
 - Direct integration with the device's native calendar — a live, two-way link

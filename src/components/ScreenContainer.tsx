@@ -6,12 +6,18 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useIsDesktop } from "@/theme/useIsDesktop";
 import { useTheme } from "@/theme/useTheme";
+import { DESKTOP_CARD_SHADOW } from "@/theme/shadow";
 
 /**
  * The widest a form screen is drawn on a desktop. A row's label and its value
  * sit at opposite ends of the row, and past this they stop reading as one line.
  */
 const DESKTOP_COLUMN_WIDTH = 640;
+/**
+ * The same column off the desktop layout, padding included — wider than any
+ * phone, so only a tablet or a mid-width browser window ever reaches it.
+ */
+export const READABLE_COLUMN_WIDTH = DESKTOP_COLUMN_WIDTH + 32;
 /** Tall enough that most dialogs never scroll; always clear of the window edge. */
 const DESKTOP_DIALOG_MAX_HEIGHT = 760;
 
@@ -74,12 +80,17 @@ export function ScreenContainer({
   );
 
   const padding = isDesktop ? spacing.xl : spacing.lg;
+  // Off the desktop layout the form keeps to a readable column too: on a phone
+  // the column is the whole screen and this changes nothing, but on a tablet or
+  // a mid-width browser a label and its value would otherwise sit 700 points
+  // apart. The header keeps the full width, as a page's app bar does.
+  const column = isDesktop ? null : styles.readableColumn;
   const content = scroll ? (
-    <ScrollView contentContainerStyle={{ padding, flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[{ padding, flexGrow: 1 }, column]} keyboardShouldPersistTaps="handled">
       {children}
     </ScrollView>
   ) : (
-    <View style={{ flex: 1, padding }}>{children}</View>
+    <View style={[{ flex: 1, padding }, column]}>{children}</View>
   );
 
   const body = (
@@ -104,10 +115,7 @@ export function ScreenContainer({
     borderWidth: borderWidth.thin,
     borderColor: colors.divider,
     overflow: "hidden" as const,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.25,
-    shadowRadius: 32,
-    shadowOffset: { width: 0, height: 12 },
+    ...DESKTOP_CARD_SHADOW,
   };
 
   if (asDialog) {
@@ -170,6 +178,11 @@ const styles = StyleSheet.create({
   desktopColumn: {
     width: "100%",
     maxWidth: DESKTOP_COLUMN_WIDTH,
+  },
+  readableColumn: {
+    width: "100%",
+    maxWidth: READABLE_COLUMN_WIDTH,
+    alignSelf: "center",
   },
   dialogRoot: {
     alignItems: "center",

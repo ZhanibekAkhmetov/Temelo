@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { FormSection, ListGroup } from "@/components/FormSection";
 import { ScreenContainer } from "@/components/ScreenContainer";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { goBack } from "@/components/goBack";
 import { todayIsoDate } from "@/domain/date";
 import { CalendarExportSheet } from "@/features/timetables/CalendarExportSheet";
 import { ImportPreviewDialog } from "@/features/timetables/ImportPreviewDialog";
@@ -264,7 +265,7 @@ export default function TimetablesScreen() {
         header={
           <ScreenHeader
             title={t("timetables.title")}
-            onBack={() => router.back()}
+            onBack={() => goBack("/timetable")}
             accessibilityBackLabel={t("common.back")}
           />
         }

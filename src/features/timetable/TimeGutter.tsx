@@ -57,7 +57,7 @@ export function TimeGutter({
   }));
 
   return (
-    <View style={[styles.gutter, { width: TIME_GUTTER_WIDTH, backgroundColor: colors.headerBackground }]} pointerEvents="none">
+    <View style={[styles.gutter, styles.noPointer, { width: TIME_GUTTER_WIDTH, backgroundColor: colors.headerBackground }]}>
       <View style={{ height: DAY_HEADER_HEIGHT }} />
       <View style={styles.viewport}>
         <Animated.View style={[{ height: timeSlots.length * MAX_SLOT_HEIGHT }, contentStyle]}>
@@ -159,6 +159,10 @@ function NowLabel({
 }
 
 const styles = StyleSheet.create({
+  /** Drawn only: touches pass straight through to what is underneath. */
+  noPointer: {
+    pointerEvents: "none",
+  },
   gutter: {
     position: "absolute",
     left: 0,

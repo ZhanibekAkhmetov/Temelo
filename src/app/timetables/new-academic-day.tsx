@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { OnboardingNav } from "@/components/OnboardingNav";
 import { ScreenContainer } from "@/components/ScreenContainer";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { goBack } from "@/components/goBack";
 import type { DomainError } from "@/domain/errors";
 import { parseWeekdays, type Weekday } from "@/domain/week";
 import { AcademicDayFields, isUsableAcademicDay } from "@/features/timetables/AcademicDayFields";
@@ -96,7 +97,7 @@ export default function NewAcademicDayScreen() {
       header={
         <ScreenHeader
           title={t("onboarding.academicDayTitle")}
-          onBack={() => router.back()}
+          onBack={() => goBack("/timetables/new-timetable")}
           accessibilityBackLabel={t("common.back")}
         />
       }

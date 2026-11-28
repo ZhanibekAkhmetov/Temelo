@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { DocumentTitle } from "@/components/DocumentTitle";
 import { useTheme } from "@/theme/useTheme";
 
 interface ScreenHeaderProps {
@@ -47,6 +48,9 @@ export function ScreenHeader({ title, onBack, accessibilityBackLabel, action }: 
         },
       ]}
     >
+      {/* Every pushed screen has exactly one of these, so it is also what
+          names the browser tab. */}
+      <DocumentTitle title={title} />
       {onBack ? (
         <Pressable
           onPress={onBack}

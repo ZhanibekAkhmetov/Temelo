@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { DocumentTitle } from "@/components/DocumentTitle";
 import { addWeeksIso, startOfWeekIso, weeksBetweenIso } from "@/domain/calendar";
 import {
   blockedScopeReasons,
@@ -13,9 +13,10 @@ import {
 } from "@/domain/classEdit";
 import { addDaysIso } from "@/domain/date";
 import { isOnOrAfterTimetableStart } from "@/domain/occurrence";
-import { DesktopAboutDialog } from "@/features/desktop/DesktopAboutDialog";
 import { DesktopSidebar } from "@/features/desktop/DesktopSidebar";
 import { DesktopToolbar } from "@/features/desktop/DesktopToolbar";
+import { AboutDialog } from "@/features/menu/AboutDialog";
+import { MenuDrawer } from "@/features/menu/MenuDrawer";
 import { ClassEditorModal } from "@/features/timetable/ClassEditorModal";
 import { EditScopeSheet } from "@/features/timetable/EditScopeSheet";
 import { DESKTOP_READABLE_SLOT_HEIGHT } from "@/features/timetable/geometry";
@@ -73,10 +74,13 @@ export default function TimetableScreen() {
   /** A tapped cell holding several classes, asking which one was meant. */
   const [slotChoice, setSlotChoice] = useState<SlotChoice | null>(null);
   const [overlapPrompt, setOverlapPrompt] = useState<OverlapPrompt | null>(null);
-  // Desktop only: the sidebar beside the week, and About over it.
+  // The app menu: a sidebar beside the week on a desktop, a drawer over it
+  // everywhere else — and About, which opens from the foot of either.
   const isDesktop = useIsDesktop();
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   // The tick is also what carries the timetable over midnight, so the date
   // comes from it rather than from a bare call here: everything below is
@@ -353,10 +357,19 @@ export default function TimetableScreen() {
     </>
   ) : null;
 
+  // About, over either layout — and the browser tab, which for the week, the
+  // app itself, is simply "Temelo".
+  const about = (
+    <>
+      <DocumentTitle />
+      {aboutOpen ? <AboutDialog onClose={() => setAboutOpen(false)} /> : null}
+    </>
+  );
+
   /*
-   * Desktop: a toolbar across the top, the sidebar down the left, the week in
-   * the rest. Settings that are one choice live in the sidebar; everything
-   * else opens as a dialog over the week (see `useDesktopDialogOptions`).
+   * Desktop: a toolbar across the top, the menu down the left, the week in the
+   * rest. Settings that are one choice live in the menu; everything else opens
+   * as a dialog over the week (see `useDesktopDialogOptions`).
    */
   if (isDesktop) {
     return (
@@ -377,10 +390,29 @@ export default function TimetableScreen() {
           <View style={styles.flex}>{grid ?? <NoTimetable />}</View>
         </View>
         {dialogs}
-        {aboutOpen ? <DesktopAboutDialog onClose={() => setAboutOpen(false)} /> : null}
+        {about}
       </View>
     );
   }
+
+  // The same menu as the desktop's sidebar, opened from the header's leading
+  // edge — in its own absolutely positioned layer, so it cannot push the month
+  // title off centre.
+  const menuButton = (
+    <View style={[styles.headerLeft, styles.passThrough, { left: spacing.md }]}>
+      <Pressable
+        onPress={() => setDrawerOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={t("menu.open")}
+        accessibilityState={{ expanded: drawerOpen }}
+        hitSlop={8}
+        pressRetentionOffset={{ top: 20, bottom: 20, left: 20, right: 20 }}
+        style={({ pressed }) => [styles.arrowTarget, { opacity: pressed ? 0.5 : 1 }]}
+      >
+        <Text style={[styles.glyph, { color: colors.textSecondary }]}>≡</Text>
+      </Pressable>
+    </View>
+  );
 
   /*
    * No active timetable: there is nothing to page through, so the week
@@ -389,40 +421,21 @@ export default function TimetableScreen() {
    * pair of week arrows above "no timetable yet" would be chrome for
    * something that is not there.
    *
-   * The menu stays, as the one thing still worth reaching — Settings, and
+   * The menu stays, as the one thing still worth reaching — every setting, and
    * through it everything about timetables.
    */
-  if (!timetable) {
-    return (
-      <SafeAreaView
-        style={[styles.flex, { backgroundColor: colors.background }]}
-        edges={["top", "left", "right", "bottom"]}
-      >
-        <View style={[styles.header, { paddingTop: 2, backgroundColor: colors.headerBackground }]}>
-          <View style={[styles.headerLeft, { left: spacing.md }]} pointerEvents="box-none">
-            <Pressable
-              onPress={() => router.push("/settings")}
-              accessibilityRole="button"
-              accessibilityLabel={t("timetable.openSettings")}
-              hitSlop={8}
-              pressRetentionOffset={{ top: 20, bottom: 20, left: 20, right: 20 }}
-              style={({ pressed }) => [styles.arrowTarget, { opacity: pressed ? 0.5 : 1 }]}
-            >
-              <Text style={[styles.glyph, { color: colors.textSecondary }]}>≡</Text>
-            </Pressable>
-          </View>
-          <View style={styles.arrowTarget} />
-        </View>
-        <NoTimetable />
-      </SafeAreaView>
-    );
-  }
-
-  return (
+  const body = !timetable ? (
     <SafeAreaView style={[styles.flex, { backgroundColor: colors.background }]} edges={["top", "left", "right", "bottom"]}>
-      {/* The navigation cluster is centred on the screen itself: the menu
-          sits in its own absolutely positioned layer so it cannot push the
-          month title off centre. */}
+      <View style={[styles.header, { paddingTop: 2, backgroundColor: colors.headerBackground }]}>
+        {menuButton}
+        <View style={styles.arrowTarget} />
+      </View>
+      <NoTimetable />
+    </SafeAreaView>
+  ) : (
+    <SafeAreaView style={[styles.flex, { backgroundColor: colors.background }]} edges={["top", "left", "right", "bottom"]}>
+      {/* The navigation cluster is centred on the screen itself; the menu and
+          Today sit in their own layers either side of it. */}
       <View style={[styles.header, { paddingTop: 2, backgroundColor: colors.headerBackground }]}>
         <View style={styles.headerCluster}>
           <Pressable
@@ -446,20 +459,9 @@ export default function TimetableScreen() {
           </Pressable>
         </View>
 
-        <View style={[styles.headerLeft, { left: spacing.md }]} pointerEvents="box-none">
-          <Pressable
-            onPress={() => router.push("/settings")}
-            accessibilityRole="button"
-            accessibilityLabel={t("timetable.openSettings")}
-            hitSlop={8}
-            pressRetentionOffset={{ top: 20, bottom: 20, left: 20, right: 20 }}
-            style={({ pressed }) => [styles.arrowTarget, { opacity: pressed ? 0.5 : 1 }]}
-          >
-            <Text style={[styles.glyph, { color: colors.textSecondary }]}>≡</Text>
-          </Pressable>
-        </View>
+        {menuButton}
 
-        <View style={[styles.headerRight, { right: spacing.md }]} pointerEvents="box-none">
+        <View style={[styles.headerRight, styles.passThrough, { right: spacing.md }]}>
           {isOnCurrentWeek ? null : (
             <Pressable
               onPress={goToCurrentWeek}
@@ -478,9 +480,22 @@ export default function TimetableScreen() {
       {/* No rule between the month and the weekday strip: the strip's own
           underline is the only separator the grid needs. */}
       {grid}
-
-      {dialogs}
     </SafeAreaView>
+  );
+
+  return (
+    <View style={styles.flex}>
+      {body}
+      <MenuDrawer
+        open={drawerOpen}
+        onClose={closeDrawer}
+        today={today}
+        onSelectDate={goToDate}
+        onOpenAbout={() => setAboutOpen(true)}
+      />
+      {dialogs}
+      {about}
+    </View>
   );
 }
 
@@ -510,6 +525,10 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     justifyContent: "center",
+  },
+  /** A layer that takes no touches itself, only through its children. */
+  passThrough: {
+    pointerEvents: "box-none",
   },
   monthTitle: {
     fontSize: 17,

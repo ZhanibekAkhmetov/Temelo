@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { router } from "expo-router";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ScreenContainer } from "@/components/ScreenContainer";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { goBack } from "@/components/goBack";
 import { AcademicDayFields, isUsableAcademicDay } from "@/features/timetables/AcademicDayFields";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAppState, type AcademicDayConfigInput } from "@/state/AppStateContext";
@@ -45,7 +45,7 @@ export default function AcademicDayScreen() {
     setConfirmOpen(false);
     const result = setAcademicDayConfig(academicDay);
     if (!result.ok) return;
-    router.back();
+    goBack("/timetables/current");
   }
 
   function handleSave() {
@@ -65,7 +65,7 @@ export default function AcademicDayScreen() {
         // screen one step back has it — not as a button at the foot of the form.
         <ScreenHeader
           title={t("timetables.academicDay")}
-          onBack={() => router.back()}
+          onBack={() => goBack("/timetables/current")}
           accessibilityBackLabel={t("common.back")}
           action={{
             label: t("common.save"),

@@ -1,9 +1,8 @@
 /**
  * The choices the app-wide settings offer, labelled for the current language.
  *
- * Shared by the Settings screen and the desktop sidebar, which draw the same
- * settings two ways and must never disagree about what the options are called
- * or which hint goes under the reminder default.
+ * Read by the app menu (`AppMenu`), the one place these settings are changed,
+ * on a phone and on a desktop alike.
  */
 
 import type { ReminderPermission } from "@/util/notifications";

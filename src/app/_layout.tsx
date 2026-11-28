@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { BootGate } from "@/components/BootGate";
+import { DocumentTitle } from "@/components/DocumentTitle";
 import { ClassReminderScheduler } from "@/features/reminders/ClassReminderScheduler";
 import { ShareReceiver } from "@/features/timetables/ShareReceiver";
 import { I18nProvider } from "@/i18n/I18nProvider";
@@ -30,6 +31,10 @@ export default function RootLayout() {
               device's own scheme while the splash is still up. */}
           <ThemeProvider>
             <I18nProvider>
+              {/* Outside the gate, so even the HTML rendered at build time —
+                  before any storage exists — has a title; each screen then
+                  names the tab itself (`DocumentTitle`). Nothing on a phone. */}
+              <DocumentTitle />
               {/* Nothing that reads app state may render before storage has
                   been read back — the onboarding redirect least of all. */}
               <BootGate>
@@ -81,17 +86,15 @@ function AppStack() {
   const { colors, scheme } = useTheme();
   // On a desktop browser the screens *about* the timetable open as dialogs
   // over the week, the way a desktop calendar's settings do, instead of
-  // replacing it. Expo Router draws `presentation: "modal"` as a centred dialog
-  // on web; the options are empty everywhere else, so the phone app navigates
-  // exactly as before. Creating a timetable stays a page of its own: on first
-  // launch there is no week for it to sit over.
+  // replacing it. The options are empty everywhere else, so the phone app
+  // pushes them as pages. Creating a timetable stays a page of its own: on
+  // first launch there is no week for it to sit over.
   const dialog = useDesktopDialogOptions();
 
   return (
     <>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-        <Stack.Screen name="settings" options={dialog} />
         <Stack.Screen name="timetables/index" options={dialog} />
         <Stack.Screen name="timetables/current" options={dialog} />
         <Stack.Screen name="timetables/archived" options={dialog} />

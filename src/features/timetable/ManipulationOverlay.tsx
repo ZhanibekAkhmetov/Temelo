@@ -104,7 +104,7 @@ export function ManipulationOverlay({
   const last = timeSlots[Math.max(0, Math.min(timeSlots.length - 1, interaction.startIndex + interaction.span - 1))];
 
   return (
-    <View style={styles.viewport} pointerEvents="none">
+    <View style={[styles.viewport, styles.noPointer]}>
       <Animated.View style={[styles.layer, containerStyle]}>
         {kind === "creatingRange" ? (
           <GridBlock
@@ -172,6 +172,10 @@ export function ManipulationOverlay({
 }
 
 const styles = StyleSheet.create({
+  /** Drawn only: touches pass straight through to what is underneath. */
+  noPointer: {
+    pointerEvents: "none",
+  },
   viewport: {
     position: "absolute",
     left: 0,

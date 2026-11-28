@@ -45,7 +45,7 @@ export function DesktopToolbar({ title, onToggleSidebar, navigation }: DesktopTo
         },
       ]}
     >
-      <RoundButton label={t("desktop.toggleSidebar")} onPress={onToggleSidebar}>
+      <RoundButton label={t("menu.open")} onPress={onToggleSidebar}>
         <Text style={[styles.glyph, { color: colors.textSecondary }]}>≡</Text>
       </RoundButton>
 

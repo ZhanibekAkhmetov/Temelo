@@ -5,7 +5,7 @@ import { useIsDesktop } from "@/theme/useIsDesktop";
  * beneath it.
  *
  * `transparentModal` is what keeps the screen underneath drawn on web — the
- * week stays in view behind Settings or a timetable's details — and the
+ * week stays in view behind the Timetables screen or a timetable's details — and the
  * transparent content style is what lets it show through. The dialog itself,
  * its backdrop and its card, is drawn by the screen (`ScreenContainer` with
  * `desktopDialog`), so the router decides only *that* it is a dialog.

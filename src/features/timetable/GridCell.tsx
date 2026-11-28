@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { getClassColors } from "@/theme/classColors";
 import { useTheme } from "@/theme/useTheme";
+import { HYPHENATE_STYLE, HYPHENATE_TEXT } from "@/theme/text";
 
 interface GridCellContent {
   name: string;
@@ -74,7 +75,11 @@ export function GridCell({ width, height, isToday, contents, onPress, accessibil
               ]}
             >
               <View style={stacked ? styles.blockContentCompact : styles.blockContent}>
-                <Text style={[typography.gridText, { color: appearance.ink }]} numberOfLines={showRoom ? 2 : 1}>
+                <Text
+                  {...HYPHENATE_TEXT}
+                  style={[typography.gridText, HYPHENATE_STYLE, { color: appearance.ink }]}
+                  numberOfLines={showRoom ? 2 : 1}
+                >
                   {content.name}
                 </Text>
                 {showRoom ? (

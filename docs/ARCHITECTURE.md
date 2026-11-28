@@ -438,21 +438,35 @@ codebase and no second data model.
   calendar" is Android-only, so an `.ics` is downloaded.
 - **Desktop layout** is decided by one hook, `theme/useIsDesktop` — web and
   at least 1024 px wide; never on a phone. It switches the timetable route to
-  `features/desktop/` (toolbar, sidebar, About dialog), gives `GridBlock` its
-  desktop geometry, lets the surface grow periods to fill the window
+  `features/desktop/` (toolbar, sidebar), gives `GridBlock` its desktop
+  geometry, lets the surface grow periods to fill the window
   (`readableSlotHeight`), and turns `ScreenContainer` into a column, a card
   (`desktopCard`) or a dialog (`desktopDialog`). Dialog routes are presented
   as `transparentModal` (`theme/desktopDialog`) so the week stays drawn
   beneath; Expo Router's own web modal is not used because in SDK 57 it sits
   behind an unstable CLI flag. A dialog route loaded straight from its URL has
-  nothing beneath it and falls back to a page.
-- **Desktop sidebar.** One card per subject — timetable, view (days shown,
-  layout), general (appearance, language), reminders — each control with its
-  label above it, About as a footer link. One-choice settings apply in place
+  nothing beneath it and falls back to a page. Off the desktop layout a form
+  still keeps to a 672 px column (`READABLE_COLUMN_WIDTH`), which no phone
+  reaches, so a tablet or a mid-width window does not stretch a label and its
+  value across the screen.
+- **One app menu** (`features/menu/AppMenu`, milestone 14.8): a month to jump
+  through, then one card per subject — timetable, view (days shown, layout),
+  general (appearance, language), reminders — each control with its label
+  above it, About (with Delete all data) and, in a development build only,
+  Developer as footer links. One-choice settings apply in place
   (`SegmentedControl`, weekday chips); language and the default reminder are
-  `FieldRow`'s `select` appearance, which opens the same small pop-up the
-  phone uses. Settings and the sidebar share their option lists and the
-  reminder hint through `features/settings/options`.
+  `FieldRow`'s `select` appearance, which opens the same small pop-up
+  everywhere. The desktop draws it as the sidebar (`DesktopSidebar`, compact
+  month); a phone, and a browser narrower than the desktop layout, draws the
+  same component as a drawer the header's ≡ slides in (`MenuDrawer`,
+  thumb-sized month). The drawer is a layer of the timetable screen, not a
+  native `Modal`, so the pickers it opens stack above it as ordinary modals
+  and leaving for a screen is an ordinary push; it closes on its scrim, its ✕,
+  Android's Back, Escape, a swipe, and before it opens another screen or
+  moves the week. There is no Settings screen any more: the old one became
+  the development-only `/developer` route (sample timetable, diagnostics),
+  which redirects home in a release. `tests/webApp.test.ts` asserts the menu
+  is one component drawn in both places.
 - **Sheets become dialogs.** Every bottom sheet (scope question, share/export,
   slot chooser, calendar export, date picker) takes its placement from
   `theme/useSheetFrame`: empty on a phone, a centred 480 px card on a desktop.
@@ -462,6 +476,28 @@ codebase and no second data model.
   JS thread), so the surface's week jump runs its settle directly there; and a
   mouse wheel produces no drag or momentum events, so `WheelPicker` schedules
   its settle on every scroll step on web and snaps once scrolling stops.
+- **The page shell** (`src/app/+html.tsx`, static rendering only) is what
+  lets the web app stand in for an iPhone app: `viewport-fit=cover`, so a
+  notched iPhone reports its safe area to the app's `SafeAreaView`s; theme
+  colours for the browser's own bars; a web app manifest
+  (`public/manifest.webmanifest`, icons in `public/icons/`) and the iPhone's
+  home-screen icon and title, so "Add to Home Screen" opens it full screen;
+  and a description and Open Graph tags, which is what a chat shows for a
+  pasted share link. `I18nProvider` sets `<html lang>` to the language the app
+  is drawn in. Each screen names the browser tab through `DocumentTitle`
+  (Expo Router's `Head`, a no-op on a phone): `ScreenHeader` does it for every
+  pushed screen, and the root layout renders one outside `BootGate`, so even
+  the HTML rendered at build time — before any storage exists — has a title.
+  An unknown address gets the app's own localized page (`+not-found`), and
+  Expo Router's route list (`_sitemap`) redirects home rather than publishing
+  the app's screens.
+- **Small platform differences, in one place each**: `theme/shadow` writes a
+  CSS `boxShadow` on web, where React Native Web has deprecated the `shadow*`
+  props, and keeps the exact native props on a phone; `theme/text` gives a
+  browser's inputs a 16 px font, below which Safari on an iPhone zooms the
+  page on focus, and lets class names in the grid hyphenate (Android's
+  `android_hyphenationFrequency`, CSS `hyphens`) instead of breaking anywhere
+  ("Mathemati / cs").
 - **Not on web**: reminders (permission reads as `"unavailable"`, and the
   reminder fields say where reminders work; lead times are still stored and
   travel in a `.temelo`), haptics, and receiving a share from another app.

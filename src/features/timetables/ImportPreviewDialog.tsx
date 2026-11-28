@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/useTheme";
 import { daysLabel, hoursLabel } from "@/features/timetables/summary";
 import type { ImportCandidate } from "@/features/timetables/importPipeline";
+import { DIALOG_SHADOW } from "@/theme/shadow";
 
 interface ImportPreviewDialogProps {
   pending: ImportCandidate;
@@ -115,7 +116,6 @@ export function ImportPreviewDialog({ pending, busy, error, onConfirm, onCancel 
               borderWidth: borderWidth.thin,
               borderRadius: radii.lg,
               padding: spacing.lg,
-              shadowColor: colors.shadow,
             },
           ]}
         >
@@ -198,10 +198,7 @@ const styles = StyleSheet.create({
     // Leaves the dialog room to breathe on a tall phone while keeping it off
     // the status bar on a short one; the fact list scrolls inside it.
     maxHeight: "85%",
-    elevation: 8,
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
+    ...DIALOG_SHADOW,
   },
   name: {
     fontWeight: "700",

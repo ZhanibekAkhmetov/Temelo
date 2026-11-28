@@ -4,6 +4,7 @@ import { router } from "expo-router";
 
 import { Button } from "@/components/Button";
 import { ScreenContainer } from "@/components/ScreenContainer";
+import { DocumentTitle } from "@/components/DocumentTitle";
 import { ImportPreviewDialog } from "@/features/timetables/ImportPreviewDialog";
 import { useImportTimetable } from "@/features/timetables/transfer";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -73,30 +74,35 @@ export function SharedLinkScreen({ id }: { id: string }) {
   const failed = importing.error !== null && importing.pending === null;
 
   return (
-    <View style={{ flex: 1 }}>
-      <ScreenContainer desktopCard>
-        <View style={{ marginTop: spacing.xxl, gap: spacing.lg, alignItems: "stretch" }}>
-          {failed && importing.error ? (
-            <>
-              <Text accessibilityRole="header" style={[typography.title, { color: colors.textPrimary }]}>
-                {t("sharedLink.failedTitle")}
-              </Text>
-              <Text style={[typography.body, { color: colors.danger }]}>
-                {t(importing.error.key, importing.error.params)}
-              </Text>
-              <Button label={t("sharedLink.openApp")} variant="primary" onPress={leave} />
-            </>
-          ) : (
-            <>
-              <Text accessibilityRole="header" style={[typography.title, { color: colors.textPrimary }]}>
-                {t("sharedLink.loadingTitle")}
-              </Text>
-              {importing.pending ? null : <ActivityIndicator color={colors.accent} />}
-              <Text style={[typography.caption, { color: colors.textMuted }]}>{t("shareLink.creatingHint")}</Text>
-            </>
-          )}
-        </View>
-      </ScreenContainer>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <DocumentTitle />
+      {/* Once the preview is up it is the whole of what this screen says;
+          "Opening…" left showing behind it would be a second, stale message. */}
+      {importing.pending ? null : (
+        <ScreenContainer desktopCard>
+          <View style={{ marginTop: spacing.xxl, gap: spacing.lg, alignItems: "stretch" }}>
+            {failed && importing.error ? (
+              <>
+                <Text accessibilityRole="header" style={[typography.title, { color: colors.textPrimary }]}>
+                  {t("sharedLink.failedTitle")}
+                </Text>
+                <Text style={[typography.body, { color: colors.danger }]}>
+                  {t(importing.error.key, importing.error.params)}
+                </Text>
+                <Button label={t("sharedLink.openApp")} variant="primary" onPress={leave} />
+              </>
+            ) : (
+              <>
+                <Text accessibilityRole="header" style={[typography.title, { color: colors.textPrimary }]}>
+                  {t("sharedLink.loadingTitle")}
+                </Text>
+                <ActivityIndicator color={colors.accent} />
+                <Text style={[typography.caption, { color: colors.textMuted }]}>{t("shareLink.creatingHint")}</Text>
+              </>
+            )}
+          </View>
+        </ScreenContainer>
+      )}
 
       {importing.pending ? (
         <ImportPreviewDialog

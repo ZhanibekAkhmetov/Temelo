@@ -188,8 +188,8 @@ export function WeekGridHorizontal({
            */}
           {nowProgress && dates[day] === today ? (
             <View
-              pointerEvents="none"
               style={[
+                styles.noPointer,
                 styles.nowMarker,
                 {
                   height: rowHeight,
@@ -319,6 +319,10 @@ export function WeekGridHorizontal({
 }
 
 const styles = StyleSheet.create({
+  /** Drawn only: touches pass straight through to what is underneath. */
+  noPointer: {
+    pointerEvents: "none",
+  },
   flex: {
     flex: 1,
   },

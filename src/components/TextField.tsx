@@ -1,6 +1,7 @@
 import { StyleSheet, TextInput, type TextInputProps } from "react-native";
 
 import { FieldRow } from "@/components/FieldRow";
+import { INPUT_NO_ZOOM } from "@/theme/text";
 import { useTheme } from "@/theme/useTheme";
 
 interface TextFieldProps extends Pick<
@@ -42,6 +43,7 @@ export function TextField({ label, error, helperText, ...inputProps }: TextField
         accessibilityLabel={label}
         style={[
           typography.body,
+          INPUT_NO_ZOOM,
           multiline ? styles.multiline : styles.input,
           {
             color: colors.textPrimary,
