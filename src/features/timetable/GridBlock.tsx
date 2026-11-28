@@ -5,6 +5,8 @@ import { TIME_GUTTER_WIDTH } from "@/features/timetable/geometry";
 import { getClassColors } from "@/theme/classColors";
 import { useIsDesktop } from "@/theme/useIsDesktop";
 import { useTheme } from "@/theme/useTheme";
+import { HYPHENATE_STYLE, HYPHENATE_TEXT } from "@/theme/text";
+import { dropShadow } from "@/theme/shadow";
 
 const BLOCK_INSET = 1.5;
 /** Outlines sit a little further in, so all four edges clear the day rules. */
@@ -139,10 +141,10 @@ export function GridBlock({
 
   return (
     <Animated.View
-      pointerEvents="none"
       accessible={Boolean(accessibilityLabel)}
       accessibilityLabel={accessibilityLabel}
       style={[
+        styles.noPointer,
         styles.block,
         {
           left: TIME_GUTTER_WIDTH + horizontal,
@@ -155,12 +157,8 @@ export function GridBlock({
           borderColor: isPreview || !appearance ? "transparent" : appearance.edge,
           borderWidth: isPreview ? 0 : StyleSheet.hairlineWidth,
           opacity: variant === "dragging" ? 0.96 : 1,
-          elevation: variant === "dragging" ? 6 : 0,
-          shadowOpacity: variant === "dragging" ? 0.18 : 0,
-          shadowRadius: 8,
-          shadowOffset: { width: 0, height: 3 },
-          shadowColor: colors.shadow,
         },
+        variant === "dragging" ? DRAGGING_SHADOW : RESTING_SHADOW,
         style,
       ]}
     >
@@ -173,8 +171,10 @@ export function GridBlock({
         // what says how long the class is, so the text stays out of the way.
         <View style={[styles.content, isDesktop && styles.contentDesktop]}>
           <Text
+            {...HYPHENATE_TEXT}
             style={[
               typography.gridText,
+              HYPHENATE_STYLE,
               isDesktop && styles.nameDesktop,
               { color: appearance ? appearance.ink : colors.textPrimary },
             ]}
@@ -199,6 +199,10 @@ export function GridBlock({
     </Animated.View>
   );
 }
+
+/** A block lifted off the grid by a finger, and one lying on it. */
+const DRAGGING_SHADOW = dropShadow({ elevation: 6, offsetY: 3, radius: 8, opacity: 0.18 });
+const RESTING_SHADOW = dropShadow({ elevation: 0, offsetY: 3, radius: 8, opacity: 0 });
 
 /** Visible size of a resize handle; the touch target around it is far larger. */
 export const HANDLE_VISUAL_SIZE = 12;
@@ -265,8 +269,8 @@ export function SelectionOutline({
 
   return (
     <Animated.View
-      pointerEvents="none"
       style={[
+        styles.noPointer,
         styles.outline,
         {
           left: TIME_GUTTER_WIDTH + horizontal,
@@ -319,6 +323,10 @@ function ResizeHandle({ style }: { style: object }) {
 }
 
 const styles = StyleSheet.create({
+  /** Drawn only: touches pass straight through to what is underneath. */
+  noPointer: {
+    pointerEvents: "none",
+  },
   block: {
     position: "absolute",
     top: 0,

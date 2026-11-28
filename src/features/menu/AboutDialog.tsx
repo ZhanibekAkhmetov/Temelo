@@ -9,15 +9,18 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useAppState } from "@/state/AppStateContext";
 import { useTheme } from "@/theme/useTheme";
 
+/** Lifts the card off the scrim. */
+const CARD_SHADOW = "0px 8px 24px rgba(0, 0, 0, 0.25)";
+
 /**
  * About Temelo, as a small dialog over the week — and the one irreversible
- * action the Settings screen holds, deleting everything, which on a desktop
- * has no other home: the sidebar is for choices that can be changed back.
+ * action the app holds, deleting everything, which has no other home: the menu
+ * is for choices that can be changed back.
  *
- * It is the last thing in the dialog and asks again before it does anything,
- * with the same wording the Settings screen uses.
+ * Opened from the foot of the app menu, on a phone and on a desktop alike. The
+ * delete button is the last thing in it and asks again before it does anything.
  */
-export function DesktopAboutDialog({ onClose }: { onClose: () => void }) {
+export function AboutDialog({ onClose }: { onClose: () => void }) {
   const { colors, spacing, radii, borderWidth } = useTheme();
   const { t } = useI18n();
   const { deleteAllData } = useAppState();
@@ -32,7 +35,7 @@ export function DesktopAboutDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <View style={[styles.root, { padding: spacing.xl }]}>
+      <View style={[styles.root, { padding: spacing.lg }]}>
         <Pressable
           style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}
           onPress={onClose}
@@ -48,15 +51,18 @@ export function DesktopAboutDialog({ onClose }: { onClose: () => void }) {
               borderColor: colors.divider,
               borderWidth: borderWidth.thin,
               borderRadius: radii.lg * 1.4,
-              shadowColor: colors.shadow,
             },
           ]}
         >
           <ScrollView contentContainerStyle={{ padding: spacing.xl }}>
             <AboutSection />
             <View style={[styles.actions, { marginTop: spacing.xl, gap: spacing.sm }]}>
-              <Button label={t("settings.reset")} variant="destructive" onPress={() => setConfirming(true)} />
-              <Button label={t("common.close")} variant="secondary" onPress={onClose} />
+              <View style={styles.action}>
+                <Button label={t("settings.reset")} variant="destructive" onPress={() => setConfirming(true)} />
+              </View>
+              <View style={styles.action}>
+                <Button label={t("common.close")} variant="secondary" onPress={onClose} />
+              </View>
             </View>
           </ScrollView>
         </View>
@@ -86,12 +92,16 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 460,
     maxHeight: "90%",
-    shadowOpacity: 0.25,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 8 },
+    boxShadow: CARD_SHADOW,
   },
+  // Side by side while both fit; stacked, full width, on a narrow phone where
+  // "Alle Daten löschen" and "Schließen" would not.
   actions: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    flexWrap: "wrap",
+  },
+  action: {
+    flexGrow: 1,
+    flexBasis: 160,
   },
 });

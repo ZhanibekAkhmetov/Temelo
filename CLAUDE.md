@@ -25,8 +25,8 @@ and Spring Boot `4.2.0` — versions in [server/pom.xml](server/pom.xml).
 - `npm run lint` — lint (`expo lint`); run after code changes
 - `npm test` — the test suites in `tests/` (geometry, navigation, storage,
   lifecycle, transfer, calendar, overlaps, series start, visible weekdays,
-  share links, app links, architecture), on Node's built-in test runner
-  against Node's own SQLite.
+  share links, app links, web app, architecture), on Node's built-in test
+  runner against Node's own SQLite.
   No test dependency is installed. Must stay green. `npm run test:watch` and
   `npm run test:coverage` exist too.
 
@@ -100,8 +100,17 @@ Server (`server/`, milestone 14; Java 21, Spring Boot 4.2, run from
 - Web: a platform edge in `src/util/` gets a `.web.ts` twin typed
   `typeof Native.x` against the native file and importing no module at
   runtime (`tests/architecture.test.mjs`, test AC). The desktop layout is
-  gated on `useIsDesktop()` (web and ≥ 1024 px); every desktop change must
-  leave the phone app — native, and narrow web — exactly as it was.
+  gated on `useIsDesktop()` (web and ≥ 1024 px); every desktop-only change
+  must leave the phone app — native, and narrow web — exactly as it was.
+- One app menu (`features/menu/AppMenu`): the desktop sidebar and the phone's
+  drawer (≡ on the week) draw the same component. A setting that is one choice
+  goes in it, never in a second place; there is no Settings screen (the old
+  route is the dev-only `/developer`). `tests/webApp.test.ts` guards this.
+- Web shell: `src/app/+html.tsx` (viewport-fit, manifest, home-screen icon),
+  `public/manifest.webmanifest` and `public/icons/`. Platform style
+  differences go through `theme/shadow` (`boxShadow` on web) and `theme/text`
+  (16 px inputs on web, hyphenated class names); don't reintroduce `shadow*`
+  props or the `pointerEvents` prop.
 
 ## Product defaults worth remembering
 

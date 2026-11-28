@@ -10,6 +10,7 @@ import { FormSection, NavigationRow } from "@/components/FormSection";
 import { ScreenContainer } from "@/components/ScreenContainer";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { TextField } from "@/components/TextField";
+import { goBack } from "@/components/goBack";
 import { todayIsoDate } from "@/domain/date";
 import type { DomainError } from "@/domain/errors";
 import { weekdaysWithClasses } from "@/domain/timetable";
@@ -88,7 +89,7 @@ export default function CurrentTimetableScreen() {
         header={
           <ScreenHeader
             title={t("timetables.detailsTitle")}
-            onBack={() => router.back()}
+            onBack={() => goBack("/timetable")}
             accessibilityBackLabel={t("common.back")}
           />
         }
@@ -113,7 +114,7 @@ export default function CurrentTimetableScreen() {
       setNameError(result.error);
       return;
     }
-    router.back();
+    goBack("/timetable");
   }
 
   /*
@@ -145,11 +146,13 @@ export default function CurrentTimetableScreen() {
         return;
       }
       /*
-       * Back to the Timetables screen rather than all the way out: the
-       * timetable is now in the Archived list right there, which is the only
-       * reassurance that matters after pressing Archive.
+       * To the Timetables screen rather than all the way out: the timetable is
+       * now in the Archived list right there, which is the only reassurance
+       * that matters after pressing Archive. Back to it when it is underneath
+       * (opened through All timetables); in its place when it is not (opened
+       * straight from the menu, or from the page's own address).
        */
-      router.back();
+      router.dismissTo("/timetables");
     });
   }
 
@@ -159,7 +162,7 @@ export default function CurrentTimetableScreen() {
       header={
         <ScreenHeader
           title={t("timetables.detailsTitle")}
-          onBack={() => router.back()}
+          onBack={() => goBack("/timetable")}
           accessibilityBackLabel={t("common.back")}
           action={{ label: t("common.save"), onPress: handleSave, emphasis: true }}
         />

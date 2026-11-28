@@ -11,7 +11,7 @@
  * translated into, and Russian needs three of them, to avoid printing
  * "1 periods" the one time somebody configures a single-period day. The hours
  * span says more and inflects nothing — the same reasoning the academic-day
- * row in Settings already follows.
+ * row on the timetable's own screen already follows.
  */
 
 import { ALL_WEEKDAYS_MONDAY_FIRST, type Weekday } from "@/domain/week";

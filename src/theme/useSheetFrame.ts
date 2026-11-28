@@ -1,5 +1,6 @@
 import type { ViewStyle } from "react-native";
 
+import { DESKTOP_CARD_SHADOW } from "@/theme/shadow";
 import { useIsDesktop } from "@/theme/useIsDesktop";
 import { useTheme } from "@/theme/useTheme";
 
@@ -34,10 +35,7 @@ export function useSheetFrame(): { root: ViewStyle | null; sheet: ViewStyle | nu
       borderWidth: borderWidth.thin,
       borderColor: colors.divider,
       paddingBottom: spacing.md,
-      shadowColor: colors.shadow,
-      shadowOpacity: 0.3,
-      shadowRadius: 32,
-      shadowOffset: { width: 0, height: 12 },
+      ...DESKTOP_CARD_SHADOW,
     },
   };
 }

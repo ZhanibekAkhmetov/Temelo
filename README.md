@@ -45,12 +45,14 @@ Android is the platform it is developed and tested on. It has **not** been
 released to Google Play or the App Store, and there is no cloud sync or account
 system.
 
-**A web version is in progress** (milestone 14). The same app runs in a desktop
-browser, storing its data locally in the browser, with a desktop layout from
-1024 px wide: a sidebar holding the settings, and dialogs over the week instead
-of full-screen pages. Timetables move between the phone and the browser as
-`.temelo` files. It runs locally with `npm run web` and is not hosted yet;
-reminders are phone-only. See
+**A web version is in progress** (milestone 14). The same app runs in a
+browser, storing its data locally in the browser. On a phone-sized screen it
+is laid out like the phone app and can be added to the home screen — the way to
+use Temelo on an iPhone; from 1024 px wide it has a desktop layout, with the
+app menu as a sidebar and dialogs over the week instead of full-screen pages.
+On every platform the ≡ menu holds the same settings. Timetables move between
+the phone and the browser as `.temelo` files or share links. It runs locally
+with `npm run web` and is not hosted yet; reminders are phone-only. See
 [docs/BETA2_RELEASE_NOTES.md](docs/BETA2_RELEASE_NOTES.md) for what Beta 2
 changes, and [docs/BETA1_RELEASE_NOTES.md](docs/BETA1_RELEASE_NOTES.md) for
 the first release.
@@ -106,7 +108,8 @@ A look at Temelo's timetable, class editing, and recurring scheduling.
 
 - A weekly grid showing one dated week at a time, in either a vertical layout
   (days across, periods down) or a transposed horizontal layout, selectable in
-  Settings.
+  the app menu. The ≡ menu also holds a month to jump to any week, the days
+  shown, appearance, language and the default reminder.
 - The vertical layout is a single Reanimated / Gesture Handler surface: week
   paging by swipe, vertical scrolling, pinch zoom of the time scale, and
   long-press move and resize of classes, all axis-locked and driven on the UI
@@ -418,7 +421,8 @@ src/
   domain/       Pure TypeScript: recurrence, occurrences, conflicts,
                 edit scopes, dates, reminder planning
   features/     Feature UI and logic: timetable surface, reminders,
-                the desktop sidebar and toolbar, dev-only diagnostics
+                the app menu (phone drawer, desktop sidebar), the desktop
+                toolbar, dev-only diagnostics
   i18n/         Translations (en/ru/de), locale detection, formatting
   state/        App state provider and defaults
   storage/      SQLite: database, schema, migrations, repository, and the

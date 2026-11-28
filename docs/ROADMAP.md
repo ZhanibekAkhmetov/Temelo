@@ -390,6 +390,45 @@ current implementation status.
       narrow web and desktop web — before anything is public: flows, copy in
       all three languages, accessibility, error states and edge cases, with
       what it finds fixed or written down.
+      *Status: done in code; the phone checklist below is the developer's.*
+      One app menu: the phone's Settings screen is gone, and the ≡ on the
+      week opens the desktop sidebar's contents as a drawer
+      (`features/menu/AppMenu`, drawn by `DesktopSidebar` and `MenuDrawer`) —
+      month, timetable, view, general, reminders, About with Delete all data;
+      the old route is the dev-only `/developer`. The web app can stand in for
+      an iPhone app: `+html.tsx` adds `viewport-fit=cover`, theme colours, a
+      web app manifest and home-screen icon (`public/`), a description and
+      Open Graph tags; each screen names the browser tab, `<html lang>` follows
+      the app's language, inputs are 16 px in a browser so Safari does not zoom
+      on focus, an unknown address gets the app's own page and `/_sitemap`
+      redirects home. Fixed: a back arrow on a page opened from its own
+      address (reload, bookmark, new tab) did nothing — screens now fall back
+      to a parent (`components/goBack`), and archiving returns to the
+      Timetables list (`dismissTo`); forms stretched edge to edge on a tablet
+      or mid-width window (now a 672 px column); class names broke mid-word in
+      a narrow column (now hyphenated); "Системная" was clipped in the desktop
+      sidebar; the shared-link page left "Opening…" showing behind its
+      preview; React Native Web's `shadow*` and `pointerEvents` deprecation
+      warnings (`theme/shadow`, style `pointerEvents`). Removed: the Expo
+      starter's unused `assets/images` and `assets/expo.icon`, 16 unused
+      translation keys, an empty stray `harness/` file. Verified with
+      headless Chrome at 360, 390, 768, 844×390, 1024 and 1440 px, light and
+      dark, English, German and Russian (no horizontal overflow, no console
+      errors or warnings); touch swipe and long press at phone width; the
+      exported production build served with the isolation headers and the
+      `/shared/*` rewrite (22 checks, including a share link made and opened
+      there); and the drawer, its pickers, Back, swipe, About and Developer on
+      an Android emulator. `tests/webApp.test.ts` (11 tests) guards the one
+      menu, the page shell and its icon sizes, translation hygiene, the
+      dev-only route and the back fallback. Phone checklist: in a development
+      build, open the drawer, change each setting, open About and Delete all
+      data's confirmation (Cancel), swipe it closed and press Back; check the
+      hyphenated class names. Still deliberate, for the developer to decide:
+      a short academic day is drawn at the readable period height and centred,
+      which leaves a band above and below it on a tall phone; and six
+      dependencies the source does not import (`@expo/ui`, `expo-device`,
+      `expo-glass-effect`, `expo-image`, `expo-symbols`, `expo-web-browser`)
+      could be removed, which needs a new native build.
     - **14.9 Hosting and documentation.** The static web build hosted with
       the COOP/COEP headers; the server and its database hosted, runnable
       with one Docker Compose command; README and
@@ -401,6 +440,13 @@ current implementation status.
       `TEMELO_CORS_ALLOWED_ORIGINS` names the hosted web origin; and rate
       limiting of uploads. Carried over from 14.7: `assetlinks.json` served
       from the live domain and App Links verification confirmed on a phone.
+      Carried over from 14.8: the host serves `manifest.webmanifest` (as
+      `application/manifest+json`) and an unknown path as the exported
+      `+not-found.html` with a 404; the production web build sets
+      `EXPO_PUBLIC_TEMELO_WEB_URL` so the preview image tag is absolute; and
+      the standalone Android build that follows needs an `https`
+      `EXPO_PUBLIC_TEMELO_SERVER_URL` in `eas.json`, so it waits for the
+      hosted server, and a version bump with About's "Beta 2" updated.
 
     *Deliberately out of scope:* accounts, cross-device synchronization and
     web reminders (they would need push and therefore a server-side
@@ -457,17 +503,18 @@ added intentional overlaps, chosen start dates and any set of visible weekdays.
 Milestone 14 is under way: the web version (14.1), its desktop layout (14.2),
 the move to Node's built-in test runner (14.3), the Spring Boot server
 scaffold in `server/` (14.4), its share-link API (14.5), share links in the
-app (14.6) and opening a tapped link in the installed Android app (14.7) are
-done. The web version runs locally with `npm run web` and the server with
+app (14.6), opening a tapped link in the installed Android app (14.7) and the
+review before release (14.8) are done. The web version runs locally with `npm run web` and the server with
 `docker compose up` and `./mvnw spring-boot:run`; neither has been hosted yet
 (14.9), so share links work between a local server and local builds, and App
 Links are approved by hand until the domain is live.
 
 ## Next milestone
 
-A review of the whole app (14.8), then hosting the web build and the server
-(14.9), which turns share links into links anyone can open and lets Android
-verify the App Links domain. Tester feedback on Beta 2
+Hosting the web build and the server (14.9), which turns share links into
+links anyone can open, lets Android verify the App Links domain, and puts the
+web app — the iPhone's way to use Temelo — at a public address; then a
+standalone Android build pointed at the hosted server. Tester feedback on Beta 2
 keeps priority over new work: high-impact bugs are fixed first, preserving the
 data model and the upgrade path.
 Synchronization, optional accounts and store distribution remain deliberately

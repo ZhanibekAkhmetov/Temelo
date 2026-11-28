@@ -14,9 +14,12 @@ interface SegmentedControlProps<T extends string> {
  * moment it is chosen.
  *
  * Used where every option fits across at once and the choice is worth seeing
- * without opening anything — the desktop sidebar. A phone draws the same
- * settings as a row that opens a list, because three segments do not fit
- * beside a label there.
+ * without opening anything — the app menu, on a desktop and in the phone's
+ * drawer, with the label above it rather than beside it.
+ *
+ * The narrowest place it is drawn is the desktop sidebar, about 75 points a
+ * segment, which is what the padding is cut to: "Системная" and
+ * "Горизонтальное" have to fit there in the selected weight.
  */
 export function SegmentedControl<T extends string>({ label, value, options, onChange }: SegmentedControlProps<T>) {
   const { colors, radii, typography, borderWidth } = useTheme();
@@ -54,6 +57,10 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
           >
             <Text
               numberOfLines={1}
+              // A last resort on a phone with a large font setting; a browser
+              // ignores it and the padding above is what makes the room there.
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
               style={[
                 typography.label,
                 { color: selected ? colors.accentStrong : colors.textSecondary, fontWeight: selected ? "600" : "500" },
@@ -78,6 +85,6 @@ const styles = StyleSheet.create({
     minHeight: 34,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
   },
 });

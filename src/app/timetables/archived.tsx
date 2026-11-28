@@ -9,6 +9,7 @@ import { FormSection } from "@/components/FormSection";
 import { ScreenContainer } from "@/components/ScreenContainer";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { TextField } from "@/components/TextField";
+import { goBack } from "@/components/goBack";
 import type { DomainError } from "@/domain/errors";
 import { CalendarExportSheet } from "@/features/timetables/CalendarExportSheet";
 import { daysLabel, hoursLabel } from "@/features/timetables/summary";
@@ -93,7 +94,7 @@ export default function ArchivedTimetableScreen() {
   const header = (
     <ScreenHeader
       title={entry?.name ?? t("timetables.detailsTitle")}
-      onBack={() => router.back()}
+      onBack={() => goBack("/timetables")}
       accessibilityBackLabel={t("common.back")}
       action={
         entry
@@ -125,7 +126,7 @@ export default function ArchivedTimetableScreen() {
       setNameError(result.error);
       return;
     }
-    router.back();
+    goBack("/timetables");
   }
 
   function handleRestore() {
@@ -181,7 +182,7 @@ export default function ArchivedTimetableScreen() {
       setActionError(result.error);
       return;
     }
-    router.back();
+    goBack("/timetables");
   }
 
   return (

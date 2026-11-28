@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DateField } from "@/components/DateField";
 import { DatePickerSheet } from "@/components/DatePickerSheet";
 import { ReminderField } from "@/components/ReminderField";
+import { READABLE_COLUMN_WIDTH } from "@/components/ScreenContainer";
 import { SwitchRow } from "@/components/SwitchRow";
 import { TextField } from "@/components/TextField";
 import { nextClassColorId, type ClassColorId } from "@/domain/classColor";
@@ -34,6 +35,7 @@ import { useAppState, type UpsertPlacementInput } from "@/state/AppStateContext"
 import { useIsDesktop } from "@/theme/useIsDesktop";
 import { useTheme } from "@/theme/useTheme";
 import type { RecurrenceType, TimeSlot, Timetable } from "@/types/models";
+import { DESKTOP_CARD_SHADOW } from "@/theme/shadow";
 
 interface ClassEditorModalProps {
   visible: boolean;
@@ -160,7 +162,6 @@ function DesktopEditorFrame({ onDismiss, children }: { onDismiss: () => void; ch
             borderWidth: borderWidth.thin,
             borderColor: colors.divider,
             backgroundColor: colors.background,
-            shadowColor: colors.shadow,
           },
         ]}
       >
@@ -548,7 +549,10 @@ function ClassEditorForm({
       </View>
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing.lg }}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[{ padding: spacing.lg }, styles.readableColumn]}
+        >
           {/* When and how long, as a subtitle: it is what this form is about,
               not one of the things it asks for. */}
           <Text style={[typography.body, { color: colors.textSecondary }]}>{slotText}</Text>
@@ -741,9 +745,14 @@ const styles = StyleSheet.create({
     height: "100%",
     maxHeight: 860,
     overflow: "hidden",
-    shadowOpacity: 0.3,
-    shadowRadius: 32,
-    shadowOffset: { width: 0, height: 12 },
+    ...DESKTOP_CARD_SHADOW,
+  },
+  // The column every form screen keeps to: a no-op on a phone, and what stops
+  // a tablet's editor stretching a label and its value across the screen.
+  readableColumn: {
+    width: "100%",
+    maxWidth: READABLE_COLUMN_WIDTH,
+    alignSelf: "center",
   },
   headerRow: {
     flexDirection: "row",

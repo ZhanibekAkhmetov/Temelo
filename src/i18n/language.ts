@@ -3,7 +3,7 @@
  *
  * As with the appearance preference, only the *preference* is stored. "System"
  * is a standing instruction to follow the device, not a snapshot of what the
- * device said when the user last opened Settings.
+ * device said when the user last changed it.
  */
 
 /** The languages Temelo is translated into. English is the source language. */

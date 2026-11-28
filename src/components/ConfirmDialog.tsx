@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { Button } from "@/components/Button";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/useTheme";
+import { DIALOG_SHADOW } from "@/theme/shadow";
 
 interface ConfirmDialogProps {
   /** The question, naming the thing it is about — "Restore SoSe26?". */
@@ -82,7 +83,6 @@ export function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCance
               borderWidth: borderWidth.thin,
               borderRadius: radii.lg,
               padding: spacing.lg,
-              shadowColor: colors.shadow,
             },
           ]}
         >
@@ -121,10 +121,7 @@ const styles = StyleSheet.create({
   card: {
     width: "100%",
     maxWidth: 420,
-    elevation: 8,
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
+    ...DIALOG_SHADOW,
   },
   // A little larger than a section title and one step lighter than a screen
   // title: it is a question, and it should read as one at a glance.

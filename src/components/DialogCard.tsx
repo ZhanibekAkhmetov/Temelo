@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, View } from "react-native";
 
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/useTheme";
+import { DIALOG_SHADOW } from "@/theme/shadow";
 
 interface DialogCardProps {
   children: ReactNode;
@@ -45,7 +46,6 @@ export function DialogCard({ children, onRequestClose }: DialogCardProps) {
               borderWidth: borderWidth.thin,
               borderRadius: radii.lg,
               padding: spacing.lg,
-              shadowColor: colors.shadow,
               gap: spacing.md,
             },
           ]}
@@ -67,9 +67,6 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 420,
     maxHeight: "85%",
-    elevation: 8,
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
+    ...DIALOG_SHADOW,
   },
 });

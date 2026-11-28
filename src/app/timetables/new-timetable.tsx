@@ -4,6 +4,7 @@ import { router } from "expo-router";
 
 import { Button } from "@/components/Button";
 import { DateField } from "@/components/DateField";
+import { goBack } from "@/components/goBack";
 import { DatePickerSheet } from "@/components/DatePickerSheet";
 import { FormSection } from "@/components/FormSection";
 import { OnboardingNav } from "@/components/OnboardingNav";
@@ -148,7 +149,7 @@ export default function NewTimetableScreen() {
         header={
           <ScreenHeader
             title={t("timetables.createTitle")}
-            onBack={router.canGoBack() ? () => router.back() : undefined}
+            onBack={router.canGoBack() ? () => goBack("/timetable") : undefined}
             accessibilityBackLabel={t("common.back")}
           />
         }

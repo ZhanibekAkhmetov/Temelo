@@ -66,7 +66,7 @@ export function ClassReminderScheduler() {
    * that was already stored, so wanting to deliver a reminder says nothing
    * about what the user has just decided. Every later run is a change to
    * that timetable, which is to say something the user did: saving a class
-   * with a reminder on it, or changing the default in Settings. That is the
+   * with a reminder on it, or changing the default in the menu. That is the
    * moment the prompt means something, and it is the only moment it appears.
    */
   const hasSynced = useRef(false);

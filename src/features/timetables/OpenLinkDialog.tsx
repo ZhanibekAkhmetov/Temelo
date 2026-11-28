@@ -4,6 +4,7 @@ import { Text, TextInput, View } from "react-native";
 import { Button } from "@/components/Button";
 import { DialogCard } from "@/components/DialogCard";
 import { useI18n } from "@/i18n/I18nProvider";
+import { INPUT_NO_ZOOM } from "@/theme/text";
 import { useTheme } from "@/theme/useTheme";
 
 interface OpenLinkDialogProps {
@@ -58,6 +59,7 @@ export function OpenLinkDialog({ busy, error, onOpen, onCancel }: OpenLinkDialog
         editable={!busy}
         style={[
           typography.body,
+          INPUT_NO_ZOOM,
           {
             color: colors.textPrimary,
             backgroundColor: colors.inputBackground,

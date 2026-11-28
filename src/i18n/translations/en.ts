@@ -24,12 +24,9 @@ export const en = {
   "common.done": "Done",
   "common.back": "Back",
   "common.continue": "Continue",
-  "common.finish": "Finish",
   "common.none": "None",
   "common.custom": "Custom",
   "common.optional": "Optional",
-  "common.saved": "Saved.",
-  "common.system": "System",
   "common.hoursUnit": "h",
   "common.minutesUnit": "min",
 
@@ -43,7 +40,6 @@ export const en = {
   "timetable.previousWeek": "Previous week",
   "timetable.nextWeek": "Next week",
   "timetable.goToCurrentWeek": "Go to current week",
-  "timetable.openSettings": "Open settings",
   "timetable.cannotMove": "Cannot move class",
   "timetable.cannotApply": "Cannot apply change",
   "timetable.newRangeHint": "New class position, tap again to set it up",
@@ -161,21 +157,21 @@ export const en = {
   "reminders.unavailable":
     "Reminders work in the Temelo phone app. They're saved with each class here and come along in a .temelo file.",
 
-  // A second browser tab, while the first one holds the database.
-  // The desktop layout of the web build: the sidebar and the toolbar.
-  "desktop.toggleSidebar": "Main menu",
-  "desktop.previousMonth": "Previous month",
-  "desktop.nextMonth": "Next month",
-  "desktop.allTimetables": "All timetables",
-  "desktop.sectionView": "View",
-  "desktop.aboutTemelo": "About Temelo",
+  // The app menu: the desktop's sidebar and the phone's drawer.
+  "menu.open": "Main menu",
+  "menu.previousMonth": "Previous month",
+  "menu.nextMonth": "Next month",
+  "menu.allTimetables": "All timetables",
+  "menu.sectionView": "View",
+  "menu.about": "About Temelo",
+  "menu.close": "Close menu",
 
+  // A second browser tab, while the first one holds the database.
   "storageInUse.title": "Temelo is open in another tab",
   "storageInUse.body": "Temelo can only be used in one tab at a time. Close the other tab or window, then reload this one.",
   "storageInUse.reload": "Reload",
 
   // -------------------------------------------------------------- settings
-  "settings.title": "Settings",
   "settings.appearance": "Appearance",
   "settings.appearanceSystem": "System",
   "settings.appearanceLight": "Light",
@@ -188,11 +184,6 @@ export const en = {
   "settings.layout": "Layout",
   "settings.layoutVertical": "Vertical",
   "settings.layoutHorizontal": "Horizontal",
-  "settings.layoutHint": "Vertical puts the days across the top; horizontal puts them down the side.",
-  "settings.timetables": "Timetables",
-  "settings.currentTimetable": "Current timetable",
-  "settings.noTimetable": "None",
-  "settings.academicDay": "Academic day",
   /**
    * The academic day as one line: the hours it actually covers.
    *
@@ -223,7 +214,6 @@ export const en = {
   "about.project": "Project on GitHub",
 
   // ------------------------------------------------------------------ week
-  "week.weekend": "Weekend",
   "week.visibleDaysHint": "Hidden days keep their classes and reminders; they are only not shown.",
   "week.atLeastOneDay": "Choose at least one day.",
   "week.hideDaysTitle": "Hide days with classes?",
@@ -231,12 +221,9 @@ export const en = {
   "week.hideDaysConfirm": "Hide",
 
   // ------------------------------------------------------------ onboarding
-  "onboarding.weekTitle": "Week layout",
-  "onboarding.weekSubtitle": "Choose which days have no classes.",
   "onboarding.academicDayTitle": "Academic day",
   "onboarding.academicDaySubtitle": "A typical day. The periods below are generated from it.",
   "onboarding.dayStart": "Day starts at",
-  "onboarding.dayStartHint": "24-hour, in five-minute steps",
   "onboarding.lessonDuration": "Lesson duration",
   "onboarding.breakDuration": "Break between lessons",
   "onboarding.slotCount": "Periods per day",
@@ -281,7 +268,6 @@ export const en = {
   "timetables.archivedOn": "Archived {date}",
   "timetables.summary": "{days} · {hours}",
   "timetables.daysRange": "{first}–{last}",
-  "timetables.rename": "Rename timetable",
   "timetables.renamePrompt": "Timetable name",
   "timetables.archiveAction": "Archive timetable",
   "timetables.archiveTitle": "Archive {name}?",
@@ -318,7 +304,6 @@ export const en = {
    *  - The preview never promises what happens afterwards in the abstract; it
    *    states which of the two things will happen, by name.
    */
-  "transfer.shareAction": "Share timetable",
   "transfer.shareDialogTitle": "Share timetable",
   "transfer.importAction": "Import timetable",
   "transfer.importPreviewTitle": "Import timetable",
@@ -411,6 +396,10 @@ export const en = {
   "sharedLink.loadingTitle": "Opening shared timetable…",
   "sharedLink.failedTitle": "Couldn’t open this link",
   "sharedLink.openApp": "Open Temelo",
+
+  // A web address the app has no screen for.
+  "notFound.title": "Page not found",
+  "notFound.message": "There’s nothing at this address. Your timetables are still in Temelo.",
 
   // ---------------------------------------------------------------- errors
   "errors.overlapsWith": "This overlaps {name}.",

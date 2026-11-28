@@ -325,8 +325,8 @@ export function WheelGroup({ children }: WheelGroupProps) {
   return (
     <View style={styles.group}>
       <View
-        pointerEvents="none"
         style={[
+          styles.noPointer,
           styles.band,
           {
             backgroundColor: colors.surfaceMuted,
@@ -342,6 +342,10 @@ export function WheelGroup({ children }: WheelGroupProps) {
 }
 
 const styles = StyleSheet.create({
+  /** Drawn only: touches pass straight through to what is underneath. */
+  noPointer: {
+    pointerEvents: "none",
+  },
   group: {
     height: WHEEL_HEIGHT,
     justifyContent: "center",

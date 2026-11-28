@@ -34,7 +34,7 @@ export function AboutSection() {
   const { t } = useI18n();
 
   // `expoConfig` is null only in a bare runtime this app never has, but the
-  // About row must not be the thing that crashes Settings if it ever is.
+  // About dialog must not be the thing that crashes if it ever is.
   const version = Constants.expoConfig?.version ?? "—";
 
   const lines = [t("about.storage"), t("about.backup"), t("about.calendar")];

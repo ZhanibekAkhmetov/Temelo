@@ -17,7 +17,8 @@
  * reach zoom, scroll, the week pager or the horizontal offset.
  */
 
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { Platform } from "react-native";
 
 import { useDeviceLanguageTags } from "@/i18n/deviceLocales";
 import { createFormat, type AppFormat } from "@/i18n/format";
@@ -55,6 +56,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // every app-state change, and rebuilding the value would re-render every
   // consumer — the grid included — on each one.
   const value = useMemo(() => buildI18n(language), [language]);
+
+  // In a browser the page says which language it is in, so a screen reader
+  // reads Russian as Russian and the browser hyphenates German as German.
+  useEffect(() => {
+    if (Platform.OS === "web" && typeof document !== "undefined") document.documentElement.lang = language;
+  }, [language]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
