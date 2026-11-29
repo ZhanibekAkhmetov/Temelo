@@ -65,6 +65,15 @@ describe("one app menu, on the phone and on the desktop", () => {
     for (const { path, source } of sourceFiles("src")) assert.doesNotMatch(code(source), /["']\/settings["']/, path);
   });
 
+  it("the days shown are one row of chips, in the menu and in setup alike", () => {
+    for (const file of ["src/features/menu/AppMenu.tsx", "src/app/timetables/new-timetable.tsx"]) {
+      const source = code(read(file));
+      assert.match(source, /from "@\/components\/WeekdayChips"/, file);
+      assert.match(source, /<WeekdayChips\b/, file);
+    }
+    assert.doesNotMatch(code(read("src", "features", "menu", "AppMenu.tsx")), /function WeekdayChips/);
+  });
+
   it("development tools are drawn only in a development build, and their route sends a release home", () => {
     assert.match(code(read("src", "features", "menu", "AppMenu.tsx")), /__DEV__ \? <FooterLink[^]*?"\/developer"/);
     assert.match(code(read("src", "app", "developer.tsx")), /if \(!__DEV__\) return <Redirect href="\/" \/>/);
@@ -188,6 +197,25 @@ describe("the hosted web app and server (milestone 14.9)", () => {
     const live = health.slice(health.indexOf('@GetMapping("/api/health/live")'));
     assert.ok(live.length < health.length, "the liveness mapping exists");
     assert.doesNotMatch(live.slice(0, live.indexOf("private boolean databaseReachable")), /dataSource|databaseReachable\(\)/);
+  });
+
+  it("release builds use the hosted server over https", () => {
+    const eas = JSON.parse(read("eas.json")) as { build: Record<string, { env?: Record<string, string> }> };
+    for (const profile of ["preview", "production"]) {
+      const url = eas.build[profile]?.env?.EXPO_PUBLIC_TEMELO_SERVER_URL ?? "";
+      assert.match(url, /^https:\/\/[^/]+$/, `${profile}: a release build refuses plain http, and wants no trailing slash`);
+    }
+  });
+
+  it("a newer tab takes the app over, and the old one hands its database over before letting go", () => {
+    const claim = code(read("src", "util", "storageClaim.web.ts"));
+    // The old tab closes its database, then reloads: only unloading releases expo-sqlite's file handles.
+    assert.match(claim, /await prepareHandover\(\)[^]*window\.location\.reload\(\)/);
+    // The new tab opens the database only once the old tab's reloaded page says its files are free.
+    assert.match(claim, /handover-done/);
+    const state = code(read("src", "state", "AppStateContext.tsx"));
+    assert.match(state, /const handOver = async \(\) => \{\s*const db = databaseRef\.current;\s*databaseRef\.current = null;[^]*?db\?\.closeAsync\(\)/);
+    assert.match(state, /onStorageRequested\(handOver\)/);
   });
 
   it("keeps database passwords out of the repository", () => {

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 
-import { Button } from "@/components/Button";
 import { DateField } from "@/components/DateField";
 import { goBack } from "@/components/goBack";
 import { DatePickerSheet } from "@/components/DatePickerSheet";
@@ -11,16 +10,17 @@ import { OnboardingNav } from "@/components/OnboardingNav";
 import { ScreenContainer } from "@/components/ScreenContainer";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { TextField } from "@/components/TextField";
+import { WeekdayChips } from "@/components/WeekdayChips";
 import { ImportPreviewDialog } from "@/features/timetables/ImportPreviewDialog";
+import { SetupIntro } from "@/features/timetables/SetupIntro";
+import { daysLabel } from "@/features/timetables/summary";
 import { useImportTimetable } from "@/features/timetables/transfer";
 import { nextDefaultTimetableName } from "@/domain/timetableName";
 import { normalizeVisibleWeekdays, serializeWeekdays, type Weekday } from "@/domain/week";
-import { WeekdayToggleList } from "@/features/timetables/VisibleWeekdaysField";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAppState } from "@/state/AppStateContext";
 import { defaultTimetableAnchorDate } from "@/state/defaults";
 import { MAX_TIMETABLE_NAME_LENGTH } from "@/storage/timetableLifecycle";
-import { useIsDesktop } from "@/theme/useIsDesktop";
 import { useTheme } from "@/theme/useTheme";
 
 /**
@@ -64,8 +64,7 @@ import { useTheme } from "@/theme/useTheme";
  */
 export default function NewTimetableScreen() {
   const { colors, spacing, typography } = useTheme();
-  const isDesktop = useIsDesktop();
-  const { t } = useI18n();
+  const { t, format } = useI18n();
   const { state, readArchivedTimetables } = useAppState();
 
   const [name, setName] = useState("");
@@ -125,10 +124,6 @@ export default function NewTimetableScreen() {
     });
   }
 
-  function toggleDay(day: Weekday) {
-    setVisibleWeekdays((current) => (current.includes(day) ? current.filter((entry) => entry !== day) : [...current, day]));
-  }
-
   function handleContinue() {
     const days = normalizeVisibleWeekdays(visibleWeekdays);
     if (!days) return;
@@ -154,9 +149,13 @@ export default function NewTimetableScreen() {
           />
         }
       >
-        <Text style={[typography.body, { color: colors.textSecondary }]}>
-          {t("timetables.createSubtitle")}
-        </Text>
+        {/* A welcome only on the very first launch: creating a second
+            timetable later is not a first meeting. */}
+        <SetupIntro
+          step={1}
+          description={t("timetables.createSubtitle")}
+          welcome={!state.settings.onboardingCompleted}
+        />
 
         {/*
          * Said once, at the start, in plain terms: the timetable they are using
@@ -170,7 +169,7 @@ export default function NewTimetableScreen() {
           </Text>
         ) : null}
 
-        <FormSection>
+        <FormSection card>
           {/* Optional. The placeholder is the name a blank field becomes, so
               leaving it empty is visibly a choice rather than an omission. */}
           <TextField
@@ -186,44 +185,43 @@ export default function NewTimetableScreen() {
         </FormSection>
 
         {/*
-         * Listed rather than folded into a row that opens a sheet: this and the
-         * name are most of the screen, so there is nothing to be compact for,
-         * and a list is one tap deep instead of two.
+         * Inline rather than folded into a row that opens a sheet — one tap
+         * deep, not two — and as the app menu's row of day chips at a thumb's
+         * height, so the question looks the same wherever it is asked. The
+         * last day on cannot be switched off, so there is no "choose at least
+         * one day" error to show. The line under the chips says the answer in
+         * words ("Mon–Fri").
          */}
-        <FormSection title={t("timetables.days")}>
-          <WeekdayToggleList value={visibleWeekdays} onToggle={toggleDay} />
-        </FormSection>
-        {daysUsable ? null : (
-          <Text style={[typography.caption, { color: colors.danger, marginTop: spacing.sm }]}>
-            {t("week.atLeastOneDay")}
-          </Text>
-        )}
-
-        <OnboardingNav onContinue={handleContinue} continueDisabled={importing.busy || !daysUsable} />
-
-        {/* Only with nothing active — see the note at the top. Secondary, and
-            under the primary rather than beside it: these are not two halves of
-            one decision, they are the ordinary way forward and the way out for
-            somebody who already has their timetable in a file. */}
-        {current ? null : (
-          // On a desktop, under Continue at its own width rather than the
-          // width of the form.
-          <View style={[{ marginTop: spacing.sm }, isDesktop && { alignItems: "flex-end" }]}>
-            <Button
-              label={t("transfer.importAction")}
-              variant="secondary"
-              onPress={importing.choose}
-              disabled={importing.busy}
-            />
-            {/* Only while the preview is closed: an error raised by the
-                confirmation belongs in the dialog the user is looking at. */}
-            {importing.error && !importing.pending ? (
-              <Text style={[typography.caption, { color: colors.danger, marginTop: spacing.sm }]}>
-                {t(importing.error.key, importing.error.params)}
-              </Text>
-            ) : null}
+        <FormSection title={t("timetables.days")} card>
+          <View style={{ paddingVertical: spacing.md, gap: spacing.sm }}>
+            <WeekdayChips size="large" value={visibleWeekdays} onChange={setVisibleWeekdays} />
+            <Text style={[typography.caption, { color: colors.textMuted }]}>
+              {daysLabel(t, format, visibleWeekdays)}
+            </Text>
           </View>
-        )}
+        </FormSection>
+
+        {/* Import only with nothing active — see the note at the top. The
+            secondary action, apart from Continue rather than its other half:
+            the ordinary way forward and the way out for somebody who already
+            has their timetable in a file are not one decision. A phone puts it
+            under Continue, a desktop at the other end of the button row. */}
+        <OnboardingNav
+          onContinue={handleContinue}
+          continueDisabled={importing.busy || !daysUsable}
+          secondary={
+            current
+              ? undefined
+              : { label: t("transfer.importAction"), onPress: importing.choose, disabled: importing.busy }
+          }
+        />
+        {/* Only while the preview is closed: an error raised by the
+            confirmation belongs in the dialog the user is looking at. */}
+        {!current && importing.error && !importing.pending ? (
+          <Text style={[typography.caption, { color: colors.danger, marginTop: spacing.xs }]}>
+            {t(importing.error.key, importing.error.params)}
+          </Text>
+        ) : null}
       </ScreenContainer>
 
       {importing.pending ? (

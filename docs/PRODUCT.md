@@ -310,7 +310,9 @@ current build:
 - A desktop-oriented web application. *(In progress — milestone 14: the same
   app runs in a browser, local-first, with a desktop layout on a wide window
   and the phone layout on a phone, where it can be added to the home screen —
-  the way to use Temelo on an iPhone. Not yet hosted; no reminders on web.)*
+  the way to use Temelo on an iPhone. Live at
+  https://temelo.zhanik.workers.dev since milestone 14.9; no reminders on
+  web.)*
 - Synchronization between a user's devices.
 - Optional accounts, used only to enable synchronization.
 - Direct integration with the device's native calendar — a live, two-way link

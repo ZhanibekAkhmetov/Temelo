@@ -432,12 +432,27 @@ codebase and no second data model.
   against `x.ts`, so each web export is typed `typeof Native.x`, and
   `tests/architecture.test.mjs` (test AC) asserts that each twin exports
   exactly the native file's names and imports no module at runtime.
-- **One tab at a time.** The OPFS handles the database lives in are exclusive,
-  so `util/storageClaim.web.ts` takes a Web Lock before `bootstrap` opens
-  anything. A tab that cannot get it throws `StorageInUseError`, and
-  `BootGate` shows a notice instead of the app — deliberately *not* the
+- **One tab at a time — the newest.** The OPFS handles the database lives in
+  are exclusive, so `util/storageClaim.web.ts` takes a Web Lock before
+  `bootstrap` opens anything. A tab that finds it taken asks the holder over
+  a BroadcastChannel to hand over (14.9; before, it was refused, which broke
+  a share link opened while Temelo was already open). The holder
+  (`onStorageRequested`, registered by `AppStateContext` once startup has
+  settled) clears its database ref so nothing more is written, lets the
+  queued writes finish, closes the database, marks itself handed over in its
+  own `sessionStorage` and **reloads** — `expo-sqlite`'s worker keeps its file
+  handles until it dies, closing does not release them, and a failed open
+  leaves that worker unusable, so only unloading the page is a safe release.
+  The reloaded page does not claim; it posts `handover-done` and shows the
+  notice with "Use Temelo here" (forget the mark, reload, ask). The new tab
+  opens the database only after the lock *and* that message (or 4 s). A
+  holder that never answers is waited for 8 s; then the new tab throws
+  `StorageInUseError` and `BootGate` shows the notice — deliberately *not* the
   in-memory fallback, which would let that tab's edits look saved and vanish.
-  The same moment requests `navigator.storage.persist()`.
+  Checked in Chrome with two tabs of one profile: a link opened in the second
+  tab previews in about a second, both tabs' imports survive taking the app
+  back and forth, no storage warnings. The same first claim requests
+  `navigator.storage.persist()`.
 - **Files**: sharing downloads the file (the system share sheet on touch
   devices that can share files); importing uses the browser's file chooser,
   through the same parser, preview and cloning import as on a phone. "Open in

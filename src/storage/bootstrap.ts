@@ -20,8 +20,8 @@ import { loadTimetable, type PersistedTimetable } from "@/storage/timetableRepos
 import { claimStorageAsync } from "@/util/storageClaim";
 
 /**
- * The database belongs to another tab of this app — only ever thrown in a
- * browser; see `util/storageClaim.web.ts`.
+ * The database belongs to another tab of this app, which did not hand it over
+ * when asked — only ever thrown in a browser; see `util/storageClaim.web.ts`.
  *
  * Its own type rather than an ordinary failure, because the ordinary answer to
  * a database that will not open is to run in memory, and here that would be

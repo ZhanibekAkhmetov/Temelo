@@ -24,6 +24,7 @@ import type { AppearancePreference } from "@/theme/appearance";
 import { DEFAULT_SETTINGS, timetableStartDateFrom } from "@/state/defaults";
 import { createSampleTimetable } from "@/state/sampleTimetable";
 import { bootstrapStorage, StorageInUseError } from "@/storage/bootstrap";
+import { onStorageRequested } from "@/util/storageClaim";
 import { readStorageReport as readStorageReport_, type StorageReport } from "@/storage/diagnostics";
 import { buildTimetableSnapshot, timetableSettingsOf, type TimetableSnapshot } from "@/storage/snapshot";
 import {
@@ -519,10 +520,30 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
    */
   useEffect(() => {
     let cancelled = false;
+    let stopListening: (() => void) | undefined;
+
+    /*
+     * A newer browser tab of the app wants the database (web only; see
+     * `util/storageClaim.web.ts`). Take no more changes — with the database
+     * ref cleared the persistence effect has nowhere to write — let the
+     * writes already queued finish, close it, and show this tab's notice in
+     * place of the app. Once this has settled the page reloads, which is what
+     * lets go of the database's files and the claim. Registered
+     * only once startup has settled, so a tab still opening the database is
+     * never asked to give it up halfway.
+     */
+    const handOver = async () => {
+      const db = databaseRef.current;
+      databaseRef.current = null;
+      setStorageInUse(true);
+      await writeQueueRef.current.catch(() => {});
+      await db?.closeAsync();
+    };
 
     bootstrapStorage()
       .then(({ db, timetable, archivedCount: archived, schemaVersion, repairedColumns }) => {
         if (cancelled) return;
+        stopListening = onStorageRequested(handOver);
         databaseRef.current = db;
         bootstrapRef.current = { schemaVersion, repairedColumns };
         setArchivedCount(archived);
@@ -552,10 +573,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         console.warn("[temelo/storage] could not open the database; running in memory only", error);
         setStorageError(message);
         setHydrated(true);
+        // The claim is still this tab's to give, with nothing to close.
+        stopListening = onStorageRequested(handOver);
       });
 
     return () => {
       cancelled = true;
+      stopListening?.();
     };
   }, []);
 

@@ -6,7 +6,15 @@
 
 <p align="center">
   A local-first mobile timetable app for students.<br>
-  <sub>Android · Expo / React Native · offline, no account</sub>
+  <sub>Android and web · Expo / React Native · Spring Boot share-link service · offline, no account</sub>
+</p>
+
+<p align="center">
+  <b><a href="https://temelo.zhanik.workers.dev">Open the web app →</a></b>
+  &nbsp;·&nbsp;
+  <a href="#try-temelo-beta-2">Android APK</a>
+  &nbsp;·&nbsp;
+  <a href="https://temelo-server.onrender.com/swagger-ui.html">Server API (Swagger UI)</a>
 </p>
 
 Temelo is a mobile-first, local-first timetable app for school and university
@@ -45,16 +53,17 @@ Android is the platform it is developed and tested on. It has **not** been
 released to Google Play or the App Store, and there is no cloud sync or account
 system.
 
-**A web version is in progress** (milestone 14). The same app runs in a
-browser, storing its data locally in the browser. On a phone-sized screen it
+**The web version is live at https://temelo.zhanik.workers.dev** (milestone
+14). The same app runs in a browser, storing its data locally in the browser.
+On a phone-sized screen it
 is laid out like the phone app and can be added to the home screen — the way to
 use Temelo on an iPhone; from 1024 px wide it has a desktop layout, with the
 app menu as a sidebar and dialogs over the week instead of full-screen pages.
 On every platform the ≡ menu holds the same settings. Timetables move between
-the phone and the browser as `.temelo` files or share links. It runs locally
-with `npm run web`; hosting it on Cloudflare, with the server on Render, is
-set up in the repository ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) but not
-live yet. Reminders are phone-only. See
+the phone and the browser as `.temelo` files or share links. It is hosted on
+Cloudflare Workers, with the share-link server on Render and its database on
+Neon ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)), and runs locally with
+`npm run web`. Reminders are phone-only. See
 [docs/BETA2_RELEASE_NOTES.md](docs/BETA2_RELEASE_NOTES.md) for what Beta 2
 changes, and [docs/BETA1_RELEASE_NOTES.md](docs/BETA1_RELEASE_NOTES.md) for
 the first release.
@@ -337,8 +346,8 @@ On Android, a tapped share link opens the installed app (App Links):
 [app.config.ts](app.config.ts) adds the intent filter for the web address
 that [eas.json](eas.json) gives every build profile, and the web build serves
 [public/.well-known/assetlinks.json](public/.well-known/assetlinks.json).
-Android verifies the domain when the app is installed, so this works fully
-once the web version is live.
+Android verifies the domain against the live site when the app is
+installed.
 
 ### Development notes
 
@@ -416,9 +425,10 @@ repeating classes, and any set of visible weekdays.
 
 **In progress** — milestone 14: the web version and its desktop layout are
 done, the tests run on Node's built-in test runner, and a timetable can be
-shared as a link through the optional Spring Boot server in `server/`; hosting
-both is configured (Cloudflare, Render, Neon — [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md))
-and going live is next (see [docs/ROADMAP.md](docs/ROADMAP.md)).
+shared as a link through the optional Spring Boot server in `server/`. Both are
+live — the web app on Cloudflare, the server on Render with its database on
+Neon ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)); next is the Beta 3 Android
+build (see [docs/ROADMAP.md](docs/ROADMAP.md)).
 
 **Later, not committed to** — reusing an existing course across placements,
 two-way calendar synchronization, optional account-based synchronization, and

@@ -16,9 +16,16 @@ interface OnboardingNavProps {
    * that would silently do nothing.
    */
   continueDisabled?: boolean;
+  /**
+   * A second way out that is not "back" — Import on the first setup step. A
+   * desktop puts it at the leading edge of the button row, apart from the
+   * forward action, as a dialog places a secondary choice; a phone puts it
+   * full width under the row.
+   */
+  secondary?: { label: string; onPress: () => void; disabled?: boolean };
 }
 
-export function OnboardingNav({ onBack, onContinue, continueLabel, continueDisabled }: OnboardingNavProps) {
+export function OnboardingNav({ onBack, onContinue, continueLabel, continueDisabled, secondary }: OnboardingNavProps) {
   const { spacing } = useTheme();
   const { t } = useI18n();
   // A phone splits the width between the two buttons, where a thumb can reach
@@ -27,7 +34,12 @@ export function OnboardingNav({ onBack, onContinue, continueLabel, continueDisab
   const isDesktop = useIsDesktop();
   const side = isDesktop ? styles.sideDesktop : styles.side;
 
+  const secondaryButton = secondary ? (
+    <Button label={secondary.label} variant="secondary" onPress={secondary.onPress} disabled={secondary.disabled} />
+  ) : null;
+
   return (
+    <>
     <View
       style={[
         styles.row,
@@ -35,6 +47,7 @@ export function OnboardingNav({ onBack, onContinue, continueLabel, continueDisab
         { marginTop: spacing.xl, marginBottom: spacing.sm, gap: spacing.sm },
       ]}
     >
+      {isDesktop && secondaryButton ? <View style={[side, styles.leading]}>{secondaryButton}</View> : null}
       {onBack ? (
         <View style={side}>
           <Button label={t("common.back")} variant="secondary" onPress={onBack} />
@@ -49,6 +62,8 @@ export function OnboardingNav({ onBack, onContinue, continueLabel, continueDisab
         />
       </View>
     </View>
+    {!isDesktop && secondaryButton ? <View style={{ marginBottom: spacing.sm }}>{secondaryButton}</View> : null}
+    </>
   );
 }
 
@@ -64,5 +79,9 @@ const styles = StyleSheet.create({
   },
   sideDesktop: {
     minWidth: 140,
+  },
+  // Pushes everything after it to the trailing edge.
+  leading: {
+    marginRight: "auto",
   },
 });

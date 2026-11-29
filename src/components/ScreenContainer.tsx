@@ -147,23 +147,47 @@ export function ScreenContainer({
     );
   }
 
+  if (desktopCard) {
+    /*
+     * A card as tall as its content and no taller, up to the window; past
+     * that the content scrolls inside it, under the header. It used to be
+     * stretched to the window's full height whatever it held, so a short form
+     * ended in an empty band (14.9) — the same rule the dialogs above follow.
+     */
+    return (
+      <View
+        style={[
+          styles.flex,
+          styles.desktopPage,
+          { backgroundColor: colors.surfaceMuted, paddingVertical: spacing.xxl, paddingHorizontal: spacing.xl },
+        ]}
+      >
+        <View style={[styles.desktopColumn, styles.cardFit, { backgroundColor: colors.background }, cardFrame]}>
+          {header}
+          {scroll ? (
+            <ScrollView
+              style={styles.dialogScroll}
+              contentContainerStyle={{ padding }}
+              keyboardShouldPersistTaps="handled"
+            >
+              {children}
+            </ScrollView>
+          ) : (
+            <View style={{ padding }}>{children}</View>
+          )}
+        </View>
+      </View>
+    );
+  }
+
   /*
    * Desktop page. A column, never the full width of the window: a
    * 2,000-pixel-wide text field or button is a stretched phone screen, not a
    * desktop form.
    */
   return (
-    <View
-      style={[
-        styles.flex,
-        styles.desktopPage,
-        { backgroundColor: desktopCard ? colors.surfaceMuted : colors.background },
-        desktopCard && { paddingVertical: spacing.xxl, paddingHorizontal: spacing.xl },
-      ]}
-    >
-      <View style={[styles.flex, styles.desktopColumn, { backgroundColor: colors.background }, desktopCard && cardFrame]}>
-        {body}
-      </View>
+    <View style={[styles.flex, styles.desktopPage, { backgroundColor: colors.background }]}>
+      <View style={[styles.flex, styles.desktopColumn, { backgroundColor: colors.background }]}>{body}</View>
     </View>
   );
 }
@@ -190,6 +214,9 @@ const styles = StyleSheet.create({
   },
   dialogCard: {
     maxHeight: DESKTOP_DIALOG_MAX_HEIGHT,
+    flexShrink: 1,
+  },
+  cardFit: {
     flexShrink: 1,
   },
   dialogScroll: {

@@ -168,8 +168,8 @@ export const en = {
 
   // A second browser tab, while the first one holds the database.
   "storageInUse.title": "Temelo is open in another tab",
-  "storageInUse.body": "Temelo can only be used in one tab at a time. Close the other tab or window, then reload this one.",
-  "storageInUse.reload": "Reload",
+  "storageInUse.body": "Temelo works in one tab at a time, and it moved to another tab or window. Your timetable is saved there.",
+  "storageInUse.reload": "Use Temelo here",
 
   // -------------------------------------------------------------- settings
   "settings.appearance": "Appearance",
@@ -207,7 +207,7 @@ export const en = {
 
   // ----------------------------------------------------------------- about
   "about.title": "About",
-  "about.version": "Version {version} · Beta 2",
+  "about.version": "Version {version} · Beta 3",
   "about.storage": "Your timetables are stored on this device. Temelo has no account and works offline.",
   "about.backup": "Share a .temelo file to keep a backup or move a timetable to another device.",
   "about.calendar": "Exporting to a calendar sends a one-time copy. Later changes in Temelo won’t reach it.",
@@ -223,6 +223,9 @@ export const en = {
   // ------------------------------------------------------------ onboarding
   "onboarding.academicDayTitle": "Academic day",
   "onboarding.academicDaySubtitle": "A typical day. The periods below are generated from it.",
+  "onboarding.welcomeTitle": "Welcome to Temelo",
+  "onboarding.welcomeBody": "Your week at a glance, saved on this device. Set it up in two short steps — you can change everything later.",
+  "onboarding.step": "Step {step} of {total}",
   "onboarding.dayStart": "Day starts at",
   "onboarding.lessonDuration": "Lesson duration",
   "onboarding.breakDuration": "Break between lessons",

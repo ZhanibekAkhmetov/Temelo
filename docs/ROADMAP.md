@@ -455,9 +455,12 @@ current implementation status.
       the standalone Android build that follows needs an `https`
       `EXPO_PUBLIC_TEMELO_SERVER_URL` in `eas.json`, so it waits for the
       hosted server, and a version bump with About's "Beta 2" updated.
-      *Status: the repository is ready to deploy; creating the hosted services
-      (Neon, Render, Cloudflare — [DEPLOYMENT.md](DEPLOYMENT.md)) and the
-      checks against the live addresses are the developer's.* Web:
+      *Status: live — the web app at https://temelo.zhanik.workers.dev
+      (Cloudflare Workers Builds, deployed on every push to `main`), the server
+      at https://temelo-server.onrender.com (Render, Frankfurt, free) with its
+      database on Neon (Frankfurt, PostgreSQL 18). The phone checks against
+      the live addresses (App Links verification, an iPhone) are the
+      developer's.* Web:
       `wrangler.jsonc` (a Worker named `temelo`, static assets only,
       `not_found_handling: "404-page"`), `npm run build:web` (export plus
       `404.html`), `.node-version` (22), `public/_headers` (isolation,
@@ -492,7 +495,28 @@ current implementation status.
       made on the web opens and imports on a phone; App Links verified on a
       phone; on an iPhone, a timetable survives closing Safari, and Add to
       Home Screen opens full screen. Optional: a keep-awake ping of
-      `/api/health/live` every 10 minutes.
+      `/api/health/live` every 10 minutes. Going live: Neon's project, Render's
+      Blueprint (the database password reset after it appeared in a
+      screenshot) and Cloudflare's import, as in DEPLOYMENT.md; checked against
+      the live addresses — the API's round trip, CORS for the web origin only,
+      `https` in the OpenAPI description, the headers, the share route, the 404
+      page, `assetlinks.json`, and the 14.8 browser script (26 checks, a link
+      made on the live site and opened, no console messages). `wrangler.jsonc`
+      now states `workers_dev: true` and `preview_urls: false` (a preview
+      address could make no share link work). Found on the live site and fixed:
+      a share link opened while Temelo was open in another tab was refused
+      ("open in another tab") — now the newest tab takes the app over and the
+      old one hands its database over and reloads (see "Web build" in
+      [ARCHITECTURE.md](ARCHITECTURE.md); two Chrome tabs, 8 of 8 checks three
+      runs in a row), and that notice's button sat at the left edge; the setup
+      steps looked unfinished — they now have a welcome on first launch, a
+      "Step 1 of 2" bar, the rows on cards (`FormSection card`) and the days as
+      the app menu's chips at 44 points (`components/WeekdayChips`, shared), and
+      the desktop card fits its content instead of the window. Beta 3 prepared:
+      version 0.3.0, About says Beta 3, `eas.json`'s `preview` and `production`
+      profiles name the Render server, and
+      [BETA3_RELEASE_NOTES.md](BETA3_RELEASE_NOTES.md); building the APK and
+      publishing the release are the developer's.
 
     *Deliberately out of scope:* accounts, cross-device synchronization and
     web reminders (they would need push and therefore a server-side
@@ -550,19 +574,17 @@ Milestone 14 is under way: the web version (14.1), its desktop layout (14.2),
 the move to Node's built-in test runner (14.3), the Spring Boot server
 scaffold in `server/` (14.4), its share-link API (14.5), share links in the
 app (14.6), opening a tapped link in the installed Android app (14.7) and the
-review before release (14.8) are done. Hosting (14.9) is configured in the
-repository — Cloudflare Workers for the web app, Render for the server, Neon
-for its database ([DEPLOYMENT.md](DEPLOYMENT.md)) — but not live yet, so share
-links work between a local server and local builds, and App Links are
-approved by hand until the domain is live.
+review before release (14.8) are done, and hosting (14.9) is live: the web
+app at https://temelo.zhanik.workers.dev on Cloudflare Workers, the server on
+Render, its database on Neon ([DEPLOYMENT.md](DEPLOYMENT.md)). Beta 3
+(0.3.0), the first Android build pointed at the hosted server, is prepared.
 
 ## Next milestone
 
-Putting the web build and the server live (14.9, following
-[DEPLOYMENT.md](DEPLOYMENT.md)), which turns share links into links anyone can
-open, lets Android verify the App Links domain, and puts the
-web app — the iPhone's way to use Temelo — at a public address; then a
-standalone Android build pointed at the hosted server. Tester feedback on Beta 2
+Beta 3: building the standalone Android APK against the live server and
+publishing it as a GitHub release, then confirming on a phone that App Links
+verify against the live domain and, on an iPhone, that the web app keeps its
+timetables — the last checks of the hosting step (14.9). Tester feedback
 keeps priority over new work: high-impact bugs are fixed first, preserving the
 data model and the upgrade path.
 Synchronization, optional accounts and store distribution remain deliberately

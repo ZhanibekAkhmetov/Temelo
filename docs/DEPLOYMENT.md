@@ -120,10 +120,20 @@ should pass `./mvnw test` first — the image build skips the tests.
 ## The standalone Android build
 
 A release build only talks to an `https` server, and reads the addresses
-from `eas.json`, not `.env.local`. Before `eas build --profile preview`:
-add `EXPO_PUBLIC_TEMELO_SERVER_URL` (the Render address) to the profile's
-`env` beside `EXPO_PUBLIC_TEMELO_WEB_URL`, and raise the version (`app.json`
-`version`, and "Beta 2" in `about.version` in the translations).
+from `eas.json`, not `.env.local`: the `preview` and `production` profiles
+set both `EXPO_PUBLIC_TEMELO_SERVER_URL` (the Render address) and
+`EXPO_PUBLIC_TEMELO_WEB_URL`, and `tests/webApp.test.ts` checks the server
+one is `https`. For a release, raise the version (`app.json` and
+`package.json` `version`, and the beta's name in `about.version` in the three
+translations), then:
+
+```bash
+eas build --platform android --profile preview   # an installable APK
+```
+
+Installed over the previous beta it keeps the user's data: same package,
+same EAS signing key — also the key `assetlinks.json` names, so the new
+build's App Links verify against the live site.
 
 ## Running the hosted setup locally
 

@@ -160,8 +160,8 @@ export const de: Translations = {
   "menu.close": "Menü schließen",
 
   "storageInUse.title": "Temelo ist in einem anderen Tab geöffnet",
-  "storageInUse.body": "Temelo lässt sich nur in einem Tab gleichzeitig verwenden. Schließe den anderen Tab oder das andere Fenster und lade diesen neu.",
-  "storageInUse.reload": "Neu laden",
+  "storageInUse.body": "Temelo läuft immer nur in einem Tab und ist in einen anderen Tab oder ein anderes Fenster gewechselt. Dein Stundenplan ist dort gespeichert.",
+  "storageInUse.reload": "Temelo hier verwenden",
 
   "settings.appearance": "Darstellung",
   "settings.appearanceSystem": "System",
@@ -189,7 +189,7 @@ export const de: Translations = {
   "settings.loadSampleConfirm": "Laden",
 
   "about.title": "Über Temelo",
-  "about.version": "Version {version} · Beta 2",
+  "about.version": "Version {version} · Beta 3",
   "about.storage": "Deine Stundenpläne liegen auf diesem Gerät. Temelo braucht kein Konto und funktioniert offline.",
   "about.backup": "Teile eine .temelo-Datei, um ein Backup zu behalten oder einen Stundenplan auf ein anderes Gerät zu übertragen.",
   "about.calendar": "Der Kalenderexport erstellt eine einmalige Kopie. Spätere Änderungen in Temelo erreichen sie nicht.",
@@ -203,6 +203,9 @@ export const de: Translations = {
 
   "onboarding.academicDayTitle": "Unterrichtstag",
   "onboarding.academicDaySubtitle": "Ein typischer Tag. Die Stunden unten entstehen daraus.",
+  "onboarding.welcomeTitle": "Willkommen bei Temelo",
+  "onboarding.welcomeBody": "Deine Woche auf einen Blick, gespeichert auf diesem Gerät. In zwei kurzen Schritten eingerichtet – alles lässt sich später ändern.",
+  "onboarding.step": "Schritt {step} von {total}",
   "onboarding.dayStart": "Tag beginnt um",
   "onboarding.lessonDuration": "Dauer einer Stunde",
   "onboarding.breakDuration": "Pause zwischen den Stunden",
