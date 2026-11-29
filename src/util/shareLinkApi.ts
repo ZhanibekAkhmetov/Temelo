@@ -10,7 +10,8 @@
  *
  * Nothing here throws. Every outcome is a value, and the failures are the few
  * kinds a person can act on: the server cannot be reached, it is not working,
- * the file is too large, or the link does not exist (any more).
+ * the file is too large, too many links were made in a short time, or the
+ * link does not exist (any more).
  *
  * ## Configuration
  *
@@ -67,6 +68,8 @@ export type ShareLinkFailure =
   | { kind: "server"; detail: string }
   /** The upload was larger than the server accepts. */
   | { kind: "tooLarge"; detail: string }
+  /** Too many uploads from here, or from everyone, in the server's window; worth trying later. */
+  | { kind: "rateLimited"; detail: string }
   /** The server refused the upload as not a Temelo file — a defect if it was ours. */
   | { kind: "refused"; detail: string }
   /** No share with this id, or it has expired. */
@@ -152,6 +155,7 @@ export async function uploadSharedTimetable(
   const reason = await problemReason(response);
   const detail = `HTTP ${response.status}${reason ? ` (${reason})` : ""}`;
   if (response.status === 413 || reason === "too-large") return { ok: false, failure: { kind: "tooLarge", detail } };
+  if (response.status === 429 || reason === "rate-limited") return { ok: false, failure: { kind: "rateLimited", detail } };
   if (response.status === 422) return { ok: false, failure: { kind: "refused", detail } };
   return { ok: false, failure: { kind: "server", detail } };
 }

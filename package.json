@@ -46,6 +46,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "build:web": "expo export --platform web && node -e \"require('node:fs').copyFileSync('dist/+not-found.html', 'dist/404.html')\"",
     "lint": "expo lint",
     "test": "node --import ./tests/support/setup.mjs --test \"tests/**/*.test.mjs\" \"tests/**/*.test.ts\"",
     "test:watch": "node --import ./tests/support/setup.mjs --test --watch \"tests/**/*.test.mjs\" \"tests/**/*.test.ts\"",

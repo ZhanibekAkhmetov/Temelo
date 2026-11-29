@@ -117,6 +117,87 @@ describe("the web page shell", () => {
   });
 });
 
+describe("the hosted web app and server (milestone 14.9)", () => {
+  /** The header block for one path in a Cloudflare `_headers` file. */
+  function headerBlock(source: string, path: string): string {
+    const lines = source.split(/\r?\n/).filter((line) => !line.trimStart().startsWith("#"));
+    const start = lines.findIndex((line) => line.trim() === path);
+    assert.ok(start >= 0, `no block for ${path}`);
+    const block: string[] = [];
+    for (const line of lines.slice(start + 1)) {
+      if (!/^\s+\S/.test(line)) break;
+      block.push(line.trim());
+    }
+    return block.join("\n");
+  }
+
+  it("isolates every page with headers Safari accepts, the same in development as on the host", () => {
+    const all = headerBlock(read("public", "_headers"), "/*");
+    assert.match(all, /^Cross-Origin-Opener-Policy: same-origin$/m);
+    // Not `credentialless`: Safari ignores it, and the page would get no SharedArrayBuffer on an iPhone.
+    assert.match(all, /^Cross-Origin-Embedder-Policy: require-corp$/m);
+    const metro = code(read("metro.config.js"));
+    assert.match(metro, /"Cross-Origin-Embedder-Policy", "require-corp"/);
+    assert.match(metro, /"Cross-Origin-Opener-Policy", "same-origin"/);
+  });
+
+  it("serves the manifest as a manifest", () => {
+    assert.match(
+      headerBlock(read("public", "_headers"), "/manifest.webmanifest"),
+      /^Content-Type: application\/manifest\+json$/m,
+    );
+  });
+
+  it("answers every share link with the one exported share page, at the link's own address", () => {
+    assert.ok(existsSync(join(ROOT, "src", "app", "shared", "[id].tsx")));
+    const rules = read("public", "_redirects")
+      .split(/\r?\n/)
+      .filter((line) => line.trim() && !line.trimStart().startsWith("#"));
+    // Percent-encoded: unencoded, the host redirects to the page and the id is lost.
+    assert.deepEqual(rules, ["/shared/* /shared/%5Bid%5D 200"]);
+  });
+
+  it("deploys dist/ as the Worker the app's links and App Links name, with the app's own 404 page", () => {
+    const wrangler = JSON.parse(
+      read("wrangler.jsonc")
+        .split(/\r?\n/)
+        .filter((line) => !line.trimStart().startsWith("//"))
+        .join("\n"),
+    ) as { name: string; assets: { directory: string; not_found_handling: string } };
+    assert.equal(wrangler.assets.directory, "./dist");
+    assert.equal(wrangler.assets.not_found_handling, "404-page");
+    const eas = JSON.parse(read("eas.json")) as { build: Record<string, { env?: Record<string, string> }> };
+    for (const [profile, settings] of Object.entries(eas.build)) {
+      const host = new URL(settings.env?.EXPO_PUBLIC_TEMELO_WEB_URL ?? "https://missing.invalid").hostname;
+      assert.equal(host.split(".")[0], wrangler.name, `eas.json ${profile} points at another Worker`);
+    }
+    const scripts = (JSON.parse(read("package.json")) as { scripts: Record<string, string> }).scripts;
+    assert.match(scripts["build:web"], /^expo export --platform web && /);
+    assert.match(scripts["build:web"], /copyFileSync\('dist\/\+not-found\.html', 'dist\/404\.html'\)/);
+  });
+
+  const blueprintText = () => read("render.yaml").replace(/\r\n/g, "\n");
+
+  it("checks the server's health on Render without waking its database", () => {
+    const blueprint = blueprintText();
+    assert.match(blueprint, /^\s+rootDir: server$/m);
+    assert.match(blueprint, /^\s+plan: free$/m);
+    assert.match(blueprint, /^\s+healthCheckPath: \/api\/health\/live$/m);
+    assert.ok(existsSync(join(ROOT, "server", "Dockerfile")));
+    const health = read("server", "src", "main", "java", "com", "zhanibekakhmetov", "temelo", "server", "health", "HealthController.java");
+    const live = health.slice(health.indexOf('@GetMapping("/api/health/live")'));
+    assert.ok(live.length < health.length, "the liveness mapping exists");
+    assert.doesNotMatch(live.slice(0, live.indexOf("private boolean databaseReachable")), /dataSource|databaseReachable\(\)/);
+  });
+
+  it("keeps database passwords out of the repository", () => {
+    const blueprint = blueprintText();
+    for (const key of ["SPRING_DATASOURCE_URL", "SPRING_DATASOURCE_USERNAME", "SPRING_DATASOURCE_PASSWORD"]) {
+      assert.match(blueprint, new RegExp(`- key: ${key}\\n\\s+sync: false`), key);
+    }
+  });
+});
+
 describe("translations", () => {
   const keysOf = (language: string) =>
     [...read("src", "i18n", "translations", `${language}.ts`).matchAll(/^\s*"([a-zA-Z0-9_.]+)":/gm)].map((match) => match[1]);

@@ -38,9 +38,12 @@ class ShareController {
 
 	private final ShareProperties properties;
 
-	ShareController(ShareService shares, ShareProperties properties) {
+	private final UploadRateLimiter rateLimiter;
+
+	ShareController(ShareService shares, ShareProperties properties, UploadRateLimiter rateLimiter) {
 		this.shares = shares;
 		this.properties = properties;
+		this.rateLimiter = rateLimiter;
 	}
 
 	@PostMapping(path = SHARES_PATH, consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -65,9 +68,19 @@ class ShareController {
 					@ApiResponse(responseCode = "422", description = "Not a Temelo timetable (reason: not-temelo, "
 							+ "unsupported-version or malformed).",
 							content = @Content(mediaType = "application/problem+json",
+									schema = @Schema(implementation = ProblemDetail.class))),
+					@ApiResponse(responseCode = "429", description = "Too many timetables shared from this address, "
+							+ "or from everyone, within the current window — an hour by default (reason: "
+							+ "rate-limited). Retry-After says how many "
+							+ "seconds until it can be tried again.",
+							content = @Content(mediaType = "application/problem+json",
 									schema = @Schema(implementation = ProblemDetail.class))) })
 	ResponseEntity<ShareCreatedResponse> create(@Parameter(hidden = true) HttpServletRequest request)
 			throws IOException {
+		// Before the body is read: a refused upload costs the server nothing.
+		this.rateLimiter.tryAcquire(request.getRemoteAddr()).ifPresent((retryAfter) -> {
+			throw new UploadRateLimitedException(retryAfter);
+		});
 		byte[] body = BoundedRequestBody.read(request, (int) this.properties.maxSize().toBytes());
 		SharedTimetable share = this.shares.create(body);
 		// Relative, so it stays right behind a proxy that terminates HTTPS.

@@ -423,6 +423,7 @@ export const en = {
   "errors.linkInvalid": "That isn't a Temelo share link.",
   "errors.linkNotFound": "This link has expired or doesn't exist. Ask for a new one.",
   "errors.linkOffline": "Couldn't reach the Temelo server. Check your connection and try again.",
+  "errors.linkRateLimited": "Too many links have been created in a short time. Try again in a while, or share the Temelo file instead.",
   "errors.linkServer": "The Temelo server isn't working right now. Try again later.",
   "errors.linkTooLarge": "This timetable is too large to share as a link. Share the Temelo file instead.",
   "errors.linkUnavailable": "Share links aren't available in this version of Temelo.",

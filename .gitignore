@@ -9,6 +9,9 @@ dist/
 web-build/
 expo-env.d.ts
 
+# Cloudflare Wrangler's local state (`npx wrangler dev`)
+.wrangler/
+
 # Native
 .kotlin/
 *.orig.*

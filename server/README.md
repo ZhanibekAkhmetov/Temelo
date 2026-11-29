@@ -49,6 +49,39 @@ Without Compose, `./mvnw spring-boot:test-run` starts the server against a
 throwaway PostgreSQL container instead (via Testcontainers) that is removed
 when the server stops.
 
+### As a container
+
+```bash
+docker compose --profile server up -d --build --wait
+```
+
+builds the image from the [Dockerfile](Dockerfile) and runs it beside the
+database on http://localhost:8080 — the whole service in one command, which
+is also what self-hosting it takes. `TEMELO_SERVER_PORT` moves it, and
+`TEMELO_CORS_ALLOWED_ORIGINS` sets the web origins it accepts. The image
+reads its configuration from the environment: `SPRING_DATASOURCE_URL`,
+`SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`,
+`TEMELO_CORS_ALLOWED_ORIGINS`, and `PORT` (8080 unless a host assigns one).
+
+It is built for a small instance — the hosted one is Render's free tier, 512
+MB and a tenth of a CPU: a JRE-only Alpine image running as a non-root user,
+Spring Boot's layers copied separately, half the memory for the heap, the
+JIT stopped at its first tier, and a Class Data Sharing archive made by a
+training run during the build. At 0.1 CPU that brings start-up from about
+60 s to about 40 s. The image build skips the tests (they need Docker);
+`./mvnw test` runs them.
+
+### Hosted
+
+[render.yaml](../render.yaml) at the repository root describes the hosted
+service (Render, Frankfurt, free plan, health check `/api/health/live`) with
+the database on Neon; the steps are in
+[docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md). Behind the host's proxy the
+server takes the client's address and `https` from the `X-Forwarded-*`
+headers, but only from a private-network proxy
+(`server.forward-headers-strategy=native`). Its connection pool holds no
+idle connection, so a serverless database can suspend between requests.
+
 ## API
 
 | Method | Path                | Answer |
@@ -56,6 +89,7 @@ when the server stops.
 | `POST` | `/api/shares`       | `201 {"id", "expiresAt"}` with `Location: /api/shares/{id}` |
 | `GET`  | `/api/shares/{id}`  | `200` with the `.temelo` file exactly as uploaded, or `404` |
 | `GET`  | `/api/health`       | `200 {"status":"UP","database":"UP"}`, or `503` with `DOWN` |
+| `GET`  | `/api/health/live`  | `200 {"status":"UP"}` while the process runs; never touches the database — for host health checks and keep-awake pings |
 | `GET`  | `/v3/api-docs`      | the OpenAPI description |
 | `GET`  | `/swagger-ui.html`  | Swagger UI |
 | `GET`  | `/`                 | redirects to Swagger UI, so the bare address is not a 404 |
@@ -81,14 +115,21 @@ details with a stable `reason` for the app to translate:
 | `422` | `unsupported-version` | an envelope version newer than the server's |
 | `422` | `malformed` | a Temelo file whose envelope is the wrong shape |
 | `404` | `not-found` | no such share, or it has expired — deliberately the same |
+| `429` | `rate-limited` | too many uploads from this address, or from everyone, this hour; `Retry-After` gives the seconds to wait |
 
 **Ids** are 128 random bits as 22 URL-safe characters: with no accounts, the
 id is the only thing that grants access, so it must be unguessable, not just
 unique. **Expiry** is enforced on every read; a scheduled purge deletes
 expired rows hourly so they stop taking up space.
 
+**Rate limiting.** There are no accounts, so uploads are capped: 20 per
+client address and 200 from everyone per hour, counted in fixed windows in
+memory and checked before the body is read. Reads are not limited.
+
 Settings, in `application.properties`: `temelo.share.ttl` (default `14d`),
-`temelo.share.max-size` (`1MB`), `temelo.share.purge-interval` (`PT1H`).
+`temelo.share.max-size` (`1MB`), `temelo.share.purge-interval` (`PT1H`),
+`temelo.share.rate-limit.window` (`PT1H`), `.per-client` (`20`) and
+`.total` (`200`).
 
 **CORS.** The web app runs on its own origin, so the browser only lets it call
 the API from origins listed in `temelo.cors.allowed-origins` — set with
@@ -110,8 +151,9 @@ runs.
 | ----- | ---- | ------ |
 | `TemeloEnvelopeValidatorTests` | unit | every envelope rule, the record limit at its edge, UTF-8 and UTF-16 |
 | `BoundedRequestBodyTests` | unit | the 1 MB limit with and without Content-Length |
-| `ShareControllerTests` | MockMvc slice | status codes, headers, problem details, the service mocked |
-| `HealthControllerTests` | MockMvc slice | up and down, the database mocked |
+| `UploadRateLimiterTests` | unit | per-address and total limits, windows ending, the table sweep, with a movable clock |
+| `ShareControllerTests` | MockMvc slice | status codes, headers, problem details, the 429 with Retry-After, the service and limiter mocked |
+| `HealthControllerTests` | MockMvc slice | up and down, the database mocked; liveness never touching it |
 | `ShareApiIntegrationTests` | Testcontainers | byte-for-byte round trip, expiry with a movable clock, the purge, Flyway, the OpenAPI description |
 | `TemeloServerApplicationTests` | Testcontainers | the context, the PostgreSQL version, health, the root redirect |
 | `CorsTests` | Testcontainers | the web app's origin allowed, any other refused, only GET and POST |
@@ -126,15 +168,18 @@ one of them posts the example from the OpenAPI description back to the server.
 src/main/java/.../server/
   TemeloServerApplication.java   Spring Boot entry point
   ServerConfiguration.java       clock, scheduling, OpenAPI description
-  health/                        GET /api/health
+  health/                        GET /api/health and /api/health/live
   share/                         the share-link API: controller, envelope
-                                 validator, service, JPA entity, purge
+                                 validator, service, JPA entity, purge,
+                                 upload rate limiter
 src/main/resources/
   application.properties         datasource, JPA, share settings
   db/migration/                  Flyway migrations
   openapi/                       the example .temelo file
 src/test/java/.../server/        unit, MockMvc and Testcontainers tests
-compose.yaml                     development PostgreSQL
+compose.yaml                     development PostgreSQL; with --profile
+                                 server, the server's image beside it
+Dockerfile                       the image Render builds
 ```
 
 Code is organised by feature (`health/`, `share/`), not by layer.

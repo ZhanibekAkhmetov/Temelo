@@ -418,9 +418,15 @@ codebase and no second data model.
   *alpha* in the Expo 57 docs; everything above `src/storage/` is unaware of
   it. It needs `SharedArrayBuffer`, so the page must be cross-origin isolated:
   [metro.config.js](../metro.config.js) serves `.wasm` and sends
-  `Cross-Origin-Embedder-Policy: credentialless` and
-  `Cross-Origin-Opener-Policy: same-origin`, and any host of the static build
-  must send the same two headers.
+  `Cross-Origin-Embedder-Policy: require-corp` and
+  `Cross-Origin-Opener-Policy: same-origin`, and the host sends the same two
+  from [public/_headers](../public/_headers). `require-corp`, not the
+  `credentialless` the Expo docs show: Safari supports only `require-corp`,
+  and with `credentialless` WebKit leaves the page unisolated (checked in
+  14.9), which would leave an iPhone — whose way to run Temelo is the web
+  app — without storage. `require-corp` refuses cross-origin subresources
+  that send neither CORS nor CORP headers; the app loads none, and its one
+  cross-origin request, to the share-link server, is a CORS fetch.
 - **Platform edges are `.web.ts` twins** of the `src/util/` wrappers. Metro
   picks `x.web.ts` over `x.ts` for web; TypeScript only ever checks callers
   against `x.ts`, so each web export is typed `typeof Native.x`, and
@@ -530,7 +536,15 @@ server running at all.
   connection. It is a plain controller rather than Spring Boot Actuator,
   which was not among the dependencies approved for 14.4. The body names no
   host, version or error, and the pool gives up on a connection after 5 s so
-  the check answers promptly with the database gone.
+  the check answers promptly with the database gone. `GET /api/health/live`
+  (14.9) answers `200 {"status":"UP"}` without touching the database: it is
+  the path for the host's health check and for keep-awake pings, which
+  through `/api/health` would keep a serverless database from ever
+  suspending.
+- **A pool that empties** (14.9): Hikari keeps no idle connection
+  (`minimum-idle=0`, closed after a minute idle, at most five), so a
+  serverless PostgreSQL such as Neon can suspend between requests instead of
+  being held awake — or woken every half hour to refill a full pool.
 - **Organised by feature** (`health/`, `share/`), not by layer.
 - **The server is never trusted by the app.** Whatever the app downloads from
   it is validated with the same snapshot validator a restore uses, and
@@ -568,7 +582,8 @@ server running at all.
   from an injected `Clock`, which the tests move.
 - **Refusals are RFC 9457 problem details** with a stable `reason`
   (`too-large` 413, `not-temelo`, `unsupported-version` and `malformed`
-  422, `not-found` 404) for the app to map to its own localized message;
+  422, `not-found` 404, `rate-limited` 429) for the app to map to its own
+  localized message;
   `detail` is for logs. Spring MVC's own errors (415, 405) use the same
   format (`spring.mvc.problemdetails.enabled`).
 - **OpenAPI** is generated from the controllers by springdoc-openapi
@@ -581,7 +596,19 @@ server running at all.
   (`TEMELO_CORS_ALLOWED_ORIGINS`, default `http://localhost:8081`), never
   `*`, no credentials. The phone app is not a browser and is not subject to
   it.
-- **Not yet:** rate limiting of uploads (to decide with hosting in 14.9).
+- **Upload rate limiting** (`UploadRateLimiter`, 14.9): with no accounts,
+  it is what keeps one script from filling the database. At most 20 uploads
+  per client address and 200 from everyone per hour
+  (`temelo.share.rate-limit.*`); over either, `429` with `Retry-After`.
+  Checked before the body is read, total first, so a flood from many
+  addresses neither costs a read nor grows the per-address table. Fixed
+  windows in memory — one instance, and a restart forgetting the counts costs
+  nothing worse than a fresh window. Reads are not limited. Behind a host's
+  proxy the address comes from `X-Forwarded-For`, trusted only when the
+  request arrives from a private-network proxy
+  (`server.forward-headers-strategy=native`, Tomcat's `RemoteIpValve`), so a
+  client cannot claim another address; the same setting makes the OpenAPI
+  description name `https`, so Swagger UI's "Try it out" works on the host.
 
 ### Share links in the app (milestone 14.6)
 
@@ -599,7 +626,7 @@ server running at all.
   `util/timetableFiles`: plain `fetch` (no native module, so no web twin), a
   90-second timeout so a sleeping free-tier server can wake, nothing thrown,
   and failures reduced to what a person can act on — `unreachable`, `server`,
-  `tooLarge`, `refused`, `notFound`. It carries text and ids and knows nothing
+  `tooLarge`, `rateLimited`, `refused`, `notFound`. It carries text and ids and knows nothing
   about timetables; it does not trust the server's answer either (an id that
   is not 22 URL-safe characters or an expiry that is not a date is `server`).
 - **`util/linkSharing` hands the link to the user**: React Native's own
@@ -659,6 +686,52 @@ server running at all.
   and the asset links file's package and fingerprint format. The generated
   manifest was checked with `expo prebuild`; the device behaviour is on the
   14.7 checklist in [ROADMAP.md](ROADMAP.md).
+
+## Hosting (milestone 14.9)
+
+Three free services, each doing what it is for; step-by-step setup is in
+[DEPLOYMENT.md](DEPLOYMENT.md).
+
+- **The web app: Cloudflare Workers static assets**
+  ([wrangler.jsonc](../wrangler.jsonc)), at `temelo.zhanik.workers.dev` — a
+  Worker named `temelo` with no code, only `dist/`. Workers Builds runs
+  `npm run build:web` (`expo export --platform web`, then
+  `+not-found.html` copied to `404.html`) and `npx wrangler deploy` on every
+  push to `main`; `EXPO_PUBLIC_TEMELO_SERVER_URL` and
+  `EXPO_PUBLIC_TEMELO_WEB_URL` are build variables there, because Expo
+  inlines them. `.node-version` pins Node 22, what the app is developed and
+  tested on. [public/_headers](../public/_headers) sends the isolation
+  headers (see "Web build"), long-lived caching for the hashed bundles and
+  the manifest's type; [public/_redirects](../public/_redirects) serves the
+  one exported `shared/[id].html` at every `/shared/<id>`, its destination
+  percent-encoded (`/shared/%5Bid%5D`) because the unencoded form is
+  answered with a redirect that loses the id; `not_found_handling:
+  "404-page"` gives an unknown address the app's own page with a real 404.
+  All of it was checked against `wrangler dev`, which serves assets with the
+  host's own code.
+- **The server: Render**, a Docker web service from
+  [render.yaml](../render.yaml) (a Blueprint: `rootDir: server`, Frankfurt,
+  free plan, health check `/api/health/live`, the three database variables
+  entered in the dashboard and never committed). It redeploys only when
+  `server/` changes. The free instance has 512 MB and a tenth of a CPU and
+  sleeps after 15 idle minutes; the app's 90-second timeout and "can take up
+  to a minute to wake" hint cover the wake-up.
+- **The image** ([server/Dockerfile](../server/Dockerfile)): a JDK stage
+  builds the jar with the Maven wrapper (tests skipped — they need Docker for
+  Testcontainers and run before a push), a JRE stage runs it as a non-root
+  user from Spring Boot's extracted layers. Sized for the free instance: half
+  the memory for the heap, the JIT stopped at its first tier, and a Class
+  Data Sharing archive made by a training run at build time (no database:
+  Flyway, validation and Hibernate's metadata lookup are off for that run
+  only). Measured at 0.1 CPU and 512 MB: 61 s to ready without the archive,
+  40 s with it, 170 MB in use. `server/compose.yaml`'s `server` profile runs
+  the same image beside its PostgreSQL — the whole service in one command.
+- **The database: Neon** free PostgreSQL 18 (the version the tests use), in
+  Frankfurt beside the server, over the *direct* connection (Flyway's
+  migrations need one session; Neon's pooler is transaction-scoped). It
+  suspends after five idle minutes, which the emptying pool and the
+  database-free liveness path allow; 100 compute-hours a month is ample for
+  that. Render's own free PostgreSQL was not used: it expires after 30 days.
 
 ## Future synchronization considerations
 

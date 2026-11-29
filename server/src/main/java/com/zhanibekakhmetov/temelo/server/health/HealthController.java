@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
  * public, and a stranger needs nothing more than up or down.
  */
 @RestController
-@Tag(name = "Health", description = "Whether the server can reach its database.")
+@Tag(name = "Health", description = "Whether the server is running, and whether it can reach its database.")
 class HealthController {
 
 	private static final Logger log = LoggerFactory.getLogger(HealthController.class);
@@ -49,6 +49,23 @@ class HealthController {
 		return ResponseEntity.status(httpStatus)
 			.cacheControl(CacheControl.noStore())
 			.body(new HealthResponse(database, database));
+	}
+
+	/**
+	 * Whether the process is running, and nothing else: no database is
+	 * touched. This is the path for a host's health check and for anything
+	 * that pings the server to keep a free instance awake — calling
+	 * {@code /api/health} that often would also keep a serverless database
+	 * from ever suspending.
+	 */
+	@GetMapping("/api/health/live")
+	@Operation(summary = "Check that the server is running",
+			description = "Always 200 with UP while the process answers. Does not touch the database, so it is "
+					+ "the path to use for frequent checks; /api/health is the one that tests the database.")
+	ResponseEntity<LivenessResponse> live() {
+		return ResponseEntity.ok()
+			.cacheControl(CacheControl.noStore())
+			.body(new LivenessResponse(HealthResponse.Status.UP));
 	}
 
 	private boolean databaseReachable() {

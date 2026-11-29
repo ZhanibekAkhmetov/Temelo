@@ -455,6 +455,44 @@ current implementation status.
       the standalone Android build that follows needs an `https`
       `EXPO_PUBLIC_TEMELO_SERVER_URL` in `eas.json`, so it waits for the
       hosted server, and a version bump with About's "Beta 2" updated.
+      *Status: the repository is ready to deploy; creating the hosted services
+      (Neon, Render, Cloudflare — [DEPLOYMENT.md](DEPLOYMENT.md)) and the
+      checks against the live addresses are the developer's.* Web:
+      `wrangler.jsonc` (a Worker named `temelo`, static assets only,
+      `not_found_handling: "404-page"`), `npm run build:web` (export plus
+      `404.html`), `.node-version` (22), `public/_headers` (isolation,
+      immutable bundles, the manifest's type) and `public/_redirects`
+      (`/shared/* /shared/%5Bid%5D 200` — unencoded, the host redirects and
+      loses the id). The isolation header is now `require-corp` in development
+      and on the host: WebKit leaves a `credentialless` page unisolated, which
+      would have left an iPhone without storage. Server: `server/Dockerfile`
+      (JRE-only, non-root, layered, a CDS archive: 61 s → 40 s to start at 0.1
+      CPU, 170 MB used), the `server` profile in `compose.yaml` (the whole
+      service in one command), `render.yaml` (a free Frankfurt web service,
+      database secrets entered in the dashboard), `server.port=${PORT:8080}`,
+      forwarded headers from private proxies only, a Hikari pool that empties
+      so Neon can suspend, `GET /api/health/live` (no database, for health
+      checks and keep-awake pings), and upload rate limiting
+      (`UploadRateLimiter`: 20 per address and 200 in total per hour, `429`
+      with `Retry-After`, reason `rate-limited`, which the app maps to its own
+      message). Verified: `./mvnw test`; the image at 0.1 CPU and 512 MB —
+      shares, the 21st upload from one address refused while another passes,
+      CORS, and `https` in the OpenAPI description behind a proxy; the export
+      under `wrangler dev` — headers, the share-link route, the 404 page,
+      `assetlinks.json`, the manifest's type, and the 14.8 browser script
+      (26 checks, a link made and opened, no console messages); Playwright
+      WebKit at iPhone size — isolated with `require-corp`, not with
+      `credentialless`, the app and the import preview render. WebKit's
+      Windows build has no file storage at all, so storage on a real iPhone is
+      on the live checklist. `tests/webApp.test.ts` guards the headers, the
+      route, the Worker name against `eas.json`, the build script, the
+      Blueprint's health check and that no secret is committed. Live
+      checklist: `/api/health` UP on Render; the web app at
+      `temelo.zhanik.workers.dev` keeps a timetable across a reload; a link
+      made on the web opens and imports on a phone; App Links verified on a
+      phone; on an iPhone, a timetable survives closing Safari, and Add to
+      Home Screen opens full screen. Optional: a keep-awake ping of
+      `/api/health/live` every 10 minutes.
 
     *Deliberately out of scope:* accounts, cross-device synchronization and
     web reminders (they would need push and therefore a server-side
@@ -512,15 +550,17 @@ Milestone 14 is under way: the web version (14.1), its desktop layout (14.2),
 the move to Node's built-in test runner (14.3), the Spring Boot server
 scaffold in `server/` (14.4), its share-link API (14.5), share links in the
 app (14.6), opening a tapped link in the installed Android app (14.7) and the
-review before release (14.8) are done. The web version runs locally with `npm run web` and the server with
-`docker compose up` and `./mvnw spring-boot:run`; neither has been hosted yet
-(14.9), so share links work between a local server and local builds, and App
-Links are approved by hand until the domain is live.
+review before release (14.8) are done. Hosting (14.9) is configured in the
+repository — Cloudflare Workers for the web app, Render for the server, Neon
+for its database ([DEPLOYMENT.md](DEPLOYMENT.md)) — but not live yet, so share
+links work between a local server and local builds, and App Links are
+approved by hand until the domain is live.
 
 ## Next milestone
 
-Hosting the web build and the server (14.9), which turns share links into
-links anyone can open, lets Android verify the App Links domain, and puts the
+Putting the web build and the server live (14.9, following
+[DEPLOYMENT.md](DEPLOYMENT.md)), which turns share links into links anyone can
+open, lets Android verify the App Links domain, and puts the
 web app — the iPhone's way to use Temelo — at a public address; then a
 standalone Android build pointed at the hosted server. Tester feedback on Beta 2
 keeps priority over new work: high-impact bugs are fixed first, preserving the

@@ -105,6 +105,8 @@ function linkError(failure: ShareLinkFailure): DomainError {
       return domainError("errors.linkNotFound");
     case "tooLarge":
       return domainError("errors.linkTooLarge");
+    case "rateLimited":
+      return domainError("errors.linkRateLimited");
     case "refused":
       return domainError("errors.shareLinkFailed");
     case "server":

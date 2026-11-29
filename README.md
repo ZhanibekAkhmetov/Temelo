@@ -52,7 +52,9 @@ use Temelo on an iPhone; from 1024 px wide it has a desktop layout, with the
 app menu as a sidebar and dialogs over the week instead of full-screen pages.
 On every platform the ≡ menu holds the same settings. Timetables move between
 the phone and the browser as `.temelo` files or share links. It runs locally
-with `npm run web` and is not hosted yet; reminders are phone-only. See
+with `npm run web`; hosting it on Cloudflare, with the server on Render, is
+set up in the repository ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) but not
+live yet. Reminders are phone-only. See
 [docs/BETA2_RELEASE_NOTES.md](docs/BETA2_RELEASE_NOTES.md) for what Beta 2
 changes, and [docs/BETA1_RELEASE_NOTES.md](docs/BETA1_RELEASE_NOTES.md) for
 the first release.
@@ -295,9 +297,14 @@ npm run web
 Opens the app in a browser at the address Metro prints. The web build stores
 its data in the browser's private file storage, which needs a cross-origin
 isolated page; [metro.config.js](metro.config.js) sends the two headers that
-make the dev server's page isolated, and any host of the exported build
-(`npx expo export --platform web`) has to send the same two. Temelo can be
-open in one tab at a time. Windows 1024 px and wider get the desktop layout.
+make the dev server's page isolated, and the host sends the same two from
+[public/_headers](public/_headers). Temelo can be open in one tab at a time.
+Windows 1024 px and wider get the desktop layout.
+
+```bash
+npm run build:web   # the static build in dist/, as the host deploys it
+npx wrangler dev    # serve dist/ as Cloudflare does: headers, share-link route, 404 page
+```
 
 ### Server (optional)
 
@@ -309,11 +316,15 @@ and PostgreSQL runs in a container. From `server/`:
 docker compose up -d --wait   # PostgreSQL 18 on 127.0.0.1:5433
 ./mvnw spring-boot:run        # http://localhost:8080/swagger-ui.html
 ./mvnw test                   # JUnit 5, MockMvc, Testcontainers
+
+# or the whole service as the host runs it, image and database, in one command:
+docker compose --profile server up -d --build --wait
 ```
 
 On Windows, `mvnw.cmd` takes the place of `./mvnw`. The API stores a shared
 `.temelo` file for two weeks and returns it by id. Details in
-[server/README.md](server/README.md).
+[server/README.md](server/README.md); hosting it in
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 **Share links** appear in the app only when it is built with a server address.
 Copy [.env.example](.env.example) to `.env.local` (gitignored) and restart
@@ -327,7 +338,7 @@ On Android, a tapped share link opens the installed app (App Links):
 that [eas.json](eas.json) gives every build profile, and the web build serves
 [public/.well-known/assetlinks.json](public/.well-known/assetlinks.json).
 Android verifies the domain when the app is installed, so this works fully
-once the web version is hosted.
+once the web version is live.
 
 ### Development notes
 
@@ -405,8 +416,9 @@ repeating classes, and any set of visible weekdays.
 
 **In progress** — milestone 14: the web version and its desktop layout are
 done, the tests run on Node's built-in test runner, and a timetable can be
-shared as a link through the optional Spring Boot server in `server/`; next is
-hosting both (see [docs/ROADMAP.md](docs/ROADMAP.md)).
+shared as a link through the optional Spring Boot server in `server/`; hosting
+both is configured (Cloudflare, Render, Neon — [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md))
+and going live is next (see [docs/ROADMAP.md](docs/ROADMAP.md)).
 
 **Later, not committed to** — reusing an existing course across placements,
 two-way calendar synchronization, optional account-based synchronization, and
@@ -431,11 +443,16 @@ src/
   types/        Shared model types
   util/         Native-module wrappers (notifications, haptics, files),
                 each with a `.web.ts` twin for the browser
-docs/           PRODUCT.md, ARCHITECTURE.md, ROADMAP.md,
+docs/           PRODUCT.md, ARCHITECTURE.md, ROADMAP.md, DEPLOYMENT.md,
                 BETA1_RELEASE_NOTES.md, BETA2_RELEASE_NOTES.md
 tests/          Domain, storage and architecture tests (node --test)
 server/         Optional Spring Boot share-link service (Java 21, Maven,
-                PostgreSQL via Docker Compose) — its own README and tests
+                PostgreSQL via Docker Compose, Dockerfile) — its own README
+                and tests
+public/         Files the web build serves as they are: manifest, icons,
+                assetlinks.json, and the host's _headers and _redirects
+wrangler.jsonc  Cloudflare Workers config for the web app
+render.yaml     Render Blueprint for the server
 assets/         branding/ holds the Temelo mark and the icon, adaptive-icon,
                 monochrome, notification and splash assets derived from it
 ```

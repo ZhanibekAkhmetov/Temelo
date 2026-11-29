@@ -351,6 +351,7 @@ export const ru: Translations = {
   "errors.linkInvalid": "Это не ссылка на расписание Temelo.",
   "errors.linkNotFound": "Срок действия ссылки истёк, или её не существует. Попросите новую.",
   "errors.linkOffline": "Не удалось связаться с сервером Temelo. Проверьте подключение и попробуйте ещё раз.",
+  "errors.linkRateLimited": "За короткое время создано слишком много ссылок. Попробуйте позже или отправьте вместо этого файл Temelo.",
   "errors.linkServer": "Сервер Temelo сейчас не работает. Попробуйте позже.",
   "errors.linkTooLarge": "Расписание слишком большое для ссылки. Отправьте вместо этого файл Temelo.",
   "errors.linkUnavailable": "Ссылки недоступны в этой версии Temelo.",

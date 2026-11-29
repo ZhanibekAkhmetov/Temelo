@@ -2,6 +2,7 @@ package com.zhanibekakhmetov.temelo.server.health;
 
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -66,6 +67,16 @@ class HealthControllerTests {
 			.andExpect(status().isServiceUnavailable())
 			.andExpect(jsonPath("$.status").value("DOWN"))
 			.andExpect(jsonPath("$.database").value("DOWN"));
+	}
+
+	@Test
+	void livenessAnswersUpWithoutTouchingTheDatabase() throws Exception {
+		this.mvc.perform(get("/api/health/live"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("UP"))
+			.andExpect(jsonPath("$.length()").value(1))
+			.andExpect(header().string("Cache-Control", "no-store"));
+		then(this.dataSource).shouldHaveNoInteractions();
 	}
 
 	@Test

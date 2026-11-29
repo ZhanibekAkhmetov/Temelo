@@ -168,6 +168,18 @@ describe("uploading a file", () => {
     if (!result.ok) assert.equal(result.failure.kind, "tooLarge");
   });
 
+  it("reports too many uploads as rate limited, something to try again later", async () => {
+    stubFetch(() =>
+      json(429, { status: 429, reason: "rate-limited" }, "application/problem+json"),
+    );
+    const result = await uploadSharedTimetable(SERVER, EXAMPLE);
+    assert.equal(result.ok, false);
+    if (!result.ok) {
+      assert.equal(result.failure.kind, "rateLimited");
+      assert.match(result.failure.detail, /429 \(rate-limited\)/);
+    }
+  });
+
   it("reports a refusal as refused, with the reason in the detail", async () => {
     stubFetch(() => json(422, { status: 422, reason: "malformed" }, "application/problem+json"));
     const result = await uploadSharedTimetable(SERVER, EXAMPLE);
