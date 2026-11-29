@@ -6,8 +6,8 @@ import { CalendarMonth } from "@/components/CalendarMonth";
 import { ChoiceRowField } from "@/components/ChoiceRowField";
 import { ReminderField } from "@/components/ReminderField";
 import { SegmentedControl } from "@/components/SegmentedControl";
+import { WeekdayChips } from "@/components/WeekdayChips";
 import { addMonthsIso } from "@/domain/calendar";
-import { ALL_WEEKDAYS_MONDAY_FIRST, type Weekday } from "@/domain/week";
 import { useReminderStatus } from "@/features/reminders/useReminderStatus";
 import { reminderHelperKey, useSettingOptions } from "@/features/settings/options";
 import { shapeOfActive, timetableSummary } from "@/features/timetables/summary";
@@ -117,6 +117,17 @@ export function AppMenu({ width, touch, today, onSelectDate, onOpenAbout, onLeav
           <Text style={[typography.label, styles.monthTitle, { color: colors.textPrimary }]} numberOfLines={1}>
             {format.monthYear(month)}
           </Text>
+          {/* Back to this month after browsing away, and to today on the
+              week — the same as tapping today's date, so on a phone it also
+              closes the drawer, as picking any date does. */}
+          <TodayButton
+            label={t("timetable.today")}
+            height={touch ? 32 : 26}
+            onPress={() => {
+              setMonth(today);
+              pick(today);
+            }}
+          />
           <IconButton
             glyph="‹"
             label={t("menu.previousMonth")}
@@ -160,7 +171,7 @@ export function AppMenu({ width, touch, today, onSelectDate, onOpenAbout, onLeav
         {timetable ? (
           <Control label={t("timetables.days")}>
             <WeekdayChips
-              touch={touch}
+              size={touch ? "touch" : "compact"}
               value={state.settings.visibleWeekdays}
               onChange={(visibleWeekdays) => setVisibleWeekdays({ visibleWeekdays })}
             />
@@ -299,6 +310,33 @@ function FooterLink({ label, onPress }: { label: string; onPress: () => void }) 
   );
 }
 
+/** A small outlined pill, the toolbar's Today at the month header's size. */
+function TodayButton({ label, height, onPress }: { label: string; height: number; onPress: () => void }) {
+  const { colors, typography, borderWidth } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={{ top: 6, bottom: 6 }}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
+        styles.todayButton,
+        {
+          height,
+          borderRadius: height / 2,
+          borderWidth: borderWidth.thin,
+          borderColor: colors.dividerStrong,
+          backgroundColor: pressed || hovered ? colors.surfaceMuted : "transparent",
+        },
+      ]}
+    >
+      <Text style={[typography.caption, styles.todayLabel, { color: colors.textPrimary }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 function IconButton({
   glyph,
   label,
@@ -331,71 +369,6 @@ function IconButton({
   );
 }
 
-/**
- * The seven days as toggles. Hiding a day is presentation only — its classes
- * stay, and are still reminded about and exported — and the last shown day
- * cannot be hidden, which the store refuses anyway.
- */
-function WeekdayChips({
-  value,
-  onChange,
-  touch,
-}: {
-  value: Weekday[];
-  onChange: (days: Weekday[]) => void;
-  touch: boolean;
-}) {
-  const { colors, typography, borderWidth } = useTheme();
-  const { format } = useI18n();
-  const height = touch ? 36 : 30;
-
-  function toggle(day: Weekday) {
-    const next = value.includes(day) ? value.filter((d) => d !== day) : [...value, day];
-    if (next.length === 0) return;
-    onChange(ALL_WEEKDAYS_MONDAY_FIRST.filter((d) => next.includes(d)));
-  }
-
-  return (
-    <View style={styles.chips}>
-      {ALL_WEEKDAYS_MONDAY_FIRST.map((day) => {
-        const on = value.includes(day);
-        const last = on && value.length === 1;
-        return (
-          <Pressable
-            key={day}
-            onPress={() => toggle(day)}
-            disabled={last}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: on, disabled: last }}
-            accessibilityLabel={format.weekdayLong(day)}
-            // The chips touch their neighbours, so the slop is vertical only.
-            hitSlop={{ top: 6, bottom: 6 }}
-            style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-              styles.chip,
-              {
-                height,
-                borderRadius: height / 2,
-                borderWidth: borderWidth.thin,
-                borderColor: on ? colors.accent : colors.dividerStrong,
-                backgroundColor: on ? colors.accentSubtle : pressed || hovered ? colors.surfaceMuted : "transparent",
-              },
-            ]}
-          >
-            <Text
-              style={[
-                typography.caption,
-                { color: on ? colors.accentStrong : colors.textSecondary, fontWeight: on ? "600" : "400" },
-              ]}
-            >
-              {format.weekdayNarrow(day)}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
@@ -406,7 +379,17 @@ const styles = StyleSheet.create({
   },
   monthTitle: {
     flex: 1,
+    flexShrink: 1,
     paddingLeft: 4,
+    fontWeight: "600",
+  },
+  todayButton: {
+    paddingHorizontal: 10,
+    marginHorizontal: 4,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  todayLabel: {
     fontWeight: "600",
   },
   cardTitle: {
@@ -436,15 +419,6 @@ const styles = StyleSheet.create({
   glyph: {
     fontSize: 18,
     lineHeight: 20,
-  },
-  chips: {
-    flexDirection: "row",
-    gap: 4,
-  },
-  chip: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
   },
   footer: {
     flexDirection: "row",

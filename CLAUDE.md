@@ -72,6 +72,10 @@ Server (`server/`, milestone 14; Java 21, Spring Boot 4.2, run from
   share-link rewrite in `public/_redirects` targets `/shared/%5Bid%5D`
   (unencoded, the host redirects and the id is lost). Frequent checks hit
   `/api/health/live`, never `/api/health`, which wakes the database.
+- The web app runs in one tab at a time, the newest: a new tab asks the
+  holder to hand over, and the holder closes its database and *reloads*
+  (`util/storageClaim.web.ts`) — only unloading releases `expo-sqlite`'s file
+  handles. Never open the database in a tab before the handover completes.
 - Share links in the app are off unless `EXPO_PUBLIC_TEMELO_SERVER_URL` (and on
   a phone `EXPO_PUBLIC_TEMELO_WEB_URL`) is set at build time — see
   `.env.example`; without them no screen may mention a network. A link is a

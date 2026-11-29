@@ -62,7 +62,7 @@ export function AcademicDayFields({ value, onChange }: AcademicDayFieldsProps) {
 
   return (
     <>
-      <FormSection>
+      <FormSection card>
         <InlineTimeField
           label={t("onboarding.dayStart")}
           value={value.academicDayStart}
@@ -97,7 +97,8 @@ export function AcademicDayFields({ value, onChange }: AcademicDayFieldsProps) {
         />
       </FormSection>
 
-      <FormSection title={t("onboarding.preview")}>
+      <FormSection title={t("onboarding.preview")} card>
+        <View style={{ paddingVertical: spacing.sm }}>
         {preview.ok ? (
           preview.slots.map((slot, index) => (
             <View
@@ -124,6 +125,7 @@ export function AcademicDayFields({ value, onChange }: AcademicDayFieldsProps) {
             {t(preview.error.key, preview.error.params)}
           </Text>
         )}
+        </View>
       </FormSection>
     </>
   );

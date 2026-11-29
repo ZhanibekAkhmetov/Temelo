@@ -18,12 +18,14 @@
         "buildType": "apk"
       },
       "env": {
+        "EXPO_PUBLIC_TEMELO_SERVER_URL": "https://temelo-server.onrender.com",
         "EXPO_PUBLIC_TEMELO_WEB_URL": "https://temelo.zhanik.workers.dev"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
+        "EXPO_PUBLIC_TEMELO_SERVER_URL": "https://temelo-server.onrender.com",
         "EXPO_PUBLIC_TEMELO_WEB_URL": "https://temelo.zhanik.workers.dev"
       }
     }

@@ -6,12 +6,15 @@ import { useTheme } from "@/theme/useTheme";
 import { reloadApp } from "@/util/storageClaim";
 
 /**
- * What a second browser tab shows instead of the app.
+ * What a browser tab shows once the app has moved to another tab.
  *
- * The first tab holds the database (see `util/storageClaim.web.ts`), so this
- * one has nothing it could safely show or save. Words, not an error screen:
- * nothing is broken, the timetable is fine and is one tab away. Reloading is
- * the retry — once the other tab is closed, the claim succeeds.
+ * Usually this tab handed the database to a newer one (see
+ * `util/storageClaim.web.ts`) — a share link opened while Temelo was already
+ * open — and rarely it is a new tab whose request went unanswered. Either way
+ * this one has nothing it could safely show or save. Words, not an error
+ * screen: nothing is broken, the timetable is saved and one tab away. The
+ * button takes the app back: a reload is a new tab asking for the database,
+ * and the tab that has it hands it over.
  *
  * Drawn by `BootGate` in place of the navigator, so it paints its own
  * background. Unreachable on a phone.
@@ -47,8 +50,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
     maxWidth: 420,
   },
+  // Centred under the text at up to 320 wide — `stretch` here used to pin the
+  // capped button to the left edge of a wide window.
   actions: {
-    alignSelf: "stretch",
     maxWidth: 320,
     width: "100%",
   },

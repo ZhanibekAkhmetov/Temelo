@@ -11,6 +11,13 @@
 {
   "name": "temelo",
   "compatibility_date": "2026-11-01",
+  // Served at the workers.dev address — the only one the app, the server's
+  // CORS setting and Android App Links know.
+  "workers_dev": true,
+  // No per-version preview addresses: share links would not work on them
+  // (the server accepts only the address above), so a preview would only
+  // look broken.
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
     // An address that is no page gets dist/404.html (the exported +not-found

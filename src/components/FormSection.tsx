@@ -7,6 +7,11 @@ import { useTheme } from "@/theme/useTheme";
 interface FormSectionProps {
   /** Omitted for the first group, which sits directly under the screen title. */
   title?: string;
+  /**
+   * Draw the rows on a card — the setup flow's look (milestone 14.9), the
+   * same surface the app menu groups its controls on. Off by default.
+   */
+  card?: boolean;
   children: ReactNode;
 }
 
@@ -26,9 +31,16 @@ interface FormSectionProps {
  * Used by every form in the app, not only Settings — the academic-day editor
  * and the class editor are the same kind of surface and had drifted into three
  * different answers to the same question.
+ *
+ * `card` is the exception, and it exists for the first thing a new user sees.
+ * The two setup steps drawn as bare rows on an empty page read as unfinished —
+ * a name field with no visible field, days as loose tinted bars — so there the
+ * rows sit on the app menu's card: the elevated surface, a hairline edge, the
+ * menu's corner, the rows' own padding inside. The last row's hairline is
+ * tucked under the card's edge instead of doubling it.
  */
-export function FormSection({ title, children }: FormSectionProps) {
-  const { colors, spacing, typography } = useTheme();
+export function FormSection({ title, card = false, children }: FormSectionProps) {
+  const { colors, spacing, radii, typography, borderWidth } = useTheme();
 
   return (
     <View style={{ marginTop: title ? spacing.xl : spacing.lg }}>
@@ -43,7 +55,22 @@ export function FormSection({ title, children }: FormSectionProps) {
           {title.toUpperCase()}
         </Text>
       ) : null}
-      {children}
+      {card ? (
+        <View
+          style={{
+            backgroundColor: colors.surfaceElevated,
+            borderColor: colors.divider,
+            borderWidth: borderWidth.thin,
+            borderRadius: radii.lg * 1.4,
+            paddingHorizontal: spacing.lg,
+            overflow: "hidden",
+          }}
+        >
+          <View style={{ marginBottom: -borderWidth.thin }}>{children}</View>
+        </View>
+      ) : (
+        children
+      )}
     </View>
   );
 }

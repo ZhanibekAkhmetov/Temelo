@@ -66,8 +66,9 @@ const styles = StyleSheet.create({
   centered: {
     textAlign: "center",
   },
+  // Centred under the text at up to 320 wide — `stretch` here pinned the
+  // capped buttons to the left edge of a wide window.
   actions: {
-    alignSelf: "stretch",
     maxWidth: 320,
     width: "100%",
   },

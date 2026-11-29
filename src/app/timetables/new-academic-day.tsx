@@ -10,6 +10,7 @@ import { goBack } from "@/components/goBack";
 import type { DomainError } from "@/domain/errors";
 import { parseWeekdays, type Weekday } from "@/domain/week";
 import { AcademicDayFields, isUsableAcademicDay } from "@/features/timetables/AcademicDayFields";
+import { SetupIntro } from "@/features/timetables/SetupIntro";
 import { useI18n } from "@/i18n/I18nProvider";
 import { DEFAULT_SETTINGS, timetableStartDateFrom } from "@/state/defaults";
 import { useAppState, type AcademicDayConfigInput } from "@/state/AppStateContext";
@@ -102,9 +103,7 @@ export default function NewAcademicDayScreen() {
         />
       }
     >
-      <Text style={[typography.body, { color: colors.textSecondary }]}>
-        {t("onboarding.academicDaySubtitle")}
-      </Text>
+      <SetupIntro step={2} description={t("onboarding.academicDaySubtitle")} />
 
       <AcademicDayFields value={academicDay} onChange={setAcademicDay} />
 
