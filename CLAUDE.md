@@ -22,6 +22,10 @@ and Spring Boot `4.2.0` — versions in [server/pom.xml](server/pom.xml).
 - `npm run web` — run the web build in a browser (milestone 14; platform
   edges are `.web.ts` twins of `src/util/` wrappers — see "Web build" in
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md))
+- `npm run build:web` — the static web export in `dist/` (plus `404.html`),
+  as Cloudflare Workers Builds deploys it; `npx wrangler dev` serves it with
+  the host's headers, share-link route and 404 page (milestone 14.9; hosting
+  steps in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md))
 - `npm run lint` — lint (`expo lint`); run after code changes
 - `npm test` — the test suites in `tests/` (geometry, navigation, storage,
   lifecycle, transfer, calendar, overlaps, series start, visible weekdays,
@@ -37,10 +41,13 @@ Server (`server/`, milestone 14; Java 21, Spring Boot 4.2, run from
   `127.0.0.1:5433` (`TEMELO_DB_PORT` moves it); `docker compose down` stops it
 - `./mvnw spring-boot:run` — the server on `http://localhost:8080`
   (Swagger UI at `/swagger-ui.html`; `POST /api/shares`,
-  `GET /api/shares/{id}`, `GET /api/health`); `./mvnw spring-boot:test-run`
-  runs it against a throwaway Testcontainers database instead
+  `GET /api/shares/{id}`, `GET /api/health`, `GET /api/health/live`);
+  `./mvnw spring-boot:test-run` runs it against a throwaway Testcontainers
+  database instead
+- `docker compose --profile server up -d --build --wait` — the server's
+  Docker image (`server/Dockerfile`, what Render builds) beside its database
 - `./mvnw test` — JUnit 5 + MockMvc + Testcontainers; must stay green after
-  any server change
+  any server change (the image build skips the tests)
 
 ## Architecture boundaries
 
@@ -52,7 +59,19 @@ Server (`server/`, milestone 14; Java 21, Spring Boot 4.2, run from
   the envelope (`TemeloEnvelopeValidator`, mirroring `parseTemeloFile` up to
   the snapshot) — never a second Java definition of a timetable — and the app
   validates and clone-imports whatever it downloads, like any `.temelo` file.
-  Refusal `reason` codes are API: don't change published ones.
+  Refusal `reason` codes are API: don't change published ones
+  (`rate-limited` 429 joined them in 14.9).
+- Hosting (14.9, [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)): the web app on
+  Cloudflare Workers (`wrangler.jsonc`, Worker `temelo` — the name is the
+  address `eas.json` and App Links use), the server on Render
+  (`render.yaml`), its database on Neon. Database credentials are entered in
+  Render's dashboard (`sync: false`), never committed. The isolation header
+  is `Cross-Origin-Embedder-Policy: require-corp` in `metro.config.js` and
+  `public/_headers` alike — not `credentialless`, which Safari ignores — so
+  the app must load no cross-origin subresource without CORS/CORP. The
+  share-link rewrite in `public/_redirects` targets `/shared/%5Bid%5D`
+  (unencoded, the host redirects and the id is lost). Frequent checks hit
+  `/api/health/live`, never `/api/health`, which wakes the database.
 - Share links in the app are off unless `EXPO_PUBLIC_TEMELO_SERVER_URL` (and on
   a phone `EXPO_PUBLIC_TEMELO_WEB_URL`) is set at build time — see
   `.env.example`; without them no screen may mention a network. A link is a

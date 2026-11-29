@@ -1,0 +1,20 @@
+// The web app on Cloudflare Workers, as static assets only (no Worker code):
+// `npm run build:web` exports it to dist/, `npx wrangler deploy` uploads it.
+// Workers Builds runs both on every push to main; the build variables
+// EXPO_PUBLIC_TEMELO_SERVER_URL and EXPO_PUBLIC_TEMELO_WEB_URL are set there,
+// because Expo inlines them into the bundle at build time.
+//
+// The name is the address: temelo.<account subdomain>.workers.dev, which must
+// stay what EXPO_PUBLIC_TEMELO_WEB_URL, eas.json and the Android App Links
+// (public/.well-known/assetlinks.json) name. Headers and the share-link route
+// are in public/_headers and public/_redirects.
+{
+  "name": "temelo",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // An address that is no page gets dist/404.html (the exported +not-found
+    // route, copied by build:web) with a 404 status.
+    "not_found_handling": "404-page"
+  }
+}

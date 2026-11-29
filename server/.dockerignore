@@ -1,0 +1,8 @@
+# Only the wrapper, the POM and src/ go into the image build (see Dockerfile).
+target/
+.idea/
+.vscode/
+*.iml
+compose.yaml
+Dockerfile
+README.md

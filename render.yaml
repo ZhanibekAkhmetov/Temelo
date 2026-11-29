@@ -1,0 +1,36 @@
+# Render Blueprint: the share-link server (server/) as a free web service.
+#
+# In the Render Dashboard: New > Blueprint, connect this repository, and fill
+# in the three database values when asked (from the Neon project's *direct*
+# connection, not the -pooler one — Flyway's migrations need one continuous
+# session):
+#
+#   SPRING_DATASOURCE_URL       jdbc:postgresql://<host>/<database>?sslmode=require
+#   SPRING_DATASOURCE_USERNAME  <user>
+#   SPRING_DATASOURCE_PASSWORD  <password>
+#
+# They are entered in the Dashboard and never written here. Render builds
+# server/Dockerfile and redeploys on every push to main that changes server/.
+# The free instance sleeps after 15 idle minutes and takes about a minute to
+# wake; the app waits for it (REQUEST_TIMEOUT_MS in src/util/shareLinkApi.ts).
+services:
+  - type: web
+    name: temelo-server
+    runtime: docker
+    rootDir: server
+    region: frankfurt
+    plan: free
+    # The liveness path: answers without touching the database, so Render's
+    # checks (and any keep-awake ping) let Neon's compute suspend when idle.
+    healthCheckPath: /api/health/live
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      # The web app's origin, the only one allowed to call the API from a
+      # browser (the phone app is not a browser and needs no entry).
+      - key: TEMELO_CORS_ALLOWED_ORIGINS
+        value: https://temelo.zhanik.workers.dev

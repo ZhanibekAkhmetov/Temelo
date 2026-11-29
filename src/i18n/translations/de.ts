@@ -352,6 +352,7 @@ export const de: Translations = {
   "errors.linkInvalid": "Das ist kein Temelo-Link.",
   "errors.linkNotFound": "Dieser Link ist abgelaufen oder existiert nicht. Bitte um einen neuen.",
   "errors.linkOffline": "Der Temelo-Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+  "errors.linkRateLimited": "In kurzer Zeit wurden zu viele Links erstellt. Versuche es später erneut oder teile stattdessen die Temelo-Datei.",
   "errors.linkServer": "Der Temelo-Server funktioniert gerade nicht. Versuche es später erneut.",
   "errors.linkTooLarge": "Dieser Stundenplan ist zu groß für einen Link. Teile stattdessen die Temelo-Datei.",
   "errors.linkUnavailable": "Links sind in dieser Version von Temelo nicht verfügbar.",

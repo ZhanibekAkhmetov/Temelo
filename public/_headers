@@ -1,0 +1,24 @@
+# Response headers for the hosted web app (Cloudflare Workers static assets,
+# wrangler.jsonc). Expo copies public/ into dist/ on export; this file is read
+# by the host, not served.
+#
+# The first two make the page cross-origin isolated, without which a browser
+# withholds SharedArrayBuffer and expo-sqlite cannot run. `require-corp`, not
+# the `credentialless` Expo's docs show: Safari supports only `require-corp`,
+# and the web app is how an iPhone runs Temelo. It refuses cross-origin
+# subresources without CORS or CORP, and the app loads none — its one
+# cross-origin request, to the share-link server, is a CORS fetch. metro.config.js
+# sends the same two in development so nothing passes there that fails here.
+
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Bundles carry a content hash in their names, so they never change.
+/_expo/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json

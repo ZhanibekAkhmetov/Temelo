@@ -12,12 +12,14 @@ config.resolver.assetExts.push("wasm");
 /*
  * expo-sqlite on web runs in a worker and needs `SharedArrayBuffer`, which a
  * browser only provides to a cross-origin-isolated page. These two headers are
- * what make the development server's page isolated; a host serving the
- * exported web build has to send the same two (roadmap step 14.7).
+ * what make the development server's page isolated; the hosted build sends the
+ * same two from public/_headers. `require-corp` rather than the docs'
+ * `credentialless`, because Safari supports only `require-corp` — see the note
+ * in public/_headers.
  */
 config.server.enhanceMiddleware = (middleware) => {
   return (req, res, next) => {
-    res.setHeader("Cross-Origin-Embedder-Policy", "credentialless");
+    res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
     res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
     middleware(req, res, next);
   };

@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -54,6 +55,35 @@ class ShareControllerTests {
 
 	@MockitoBean
 	private ShareService shares;
+
+	/** Lets every upload through unless a test says otherwise (an empty Optional). */
+	@MockitoBean
+	private UploadRateLimiter rateLimiter;
+
+	@Test
+	void anUploadOverTheRateLimitIsRefusedWithRetryAfterWithoutReadingIt() throws Exception {
+		given(this.rateLimiter.tryAcquire(any())).willReturn(Optional.of(Duration.ofSeconds(90).plusMillis(1)));
+
+		this.mvc.perform(post("/api/shares").contentType(MediaType.APPLICATION_JSON).content(ExampleTimetable.bytes()))
+			.andExpect(status().isTooManyRequests())
+			.andExpect(header().string("Retry-After", "91"))
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.reason").value("rate-limited"))
+			.andExpect(jsonPath("$.status").value(429));
+		then(this.shares).should(never()).create(any());
+	}
+
+	@Test
+	void theRateLimitCountsByTheClientAddress() throws Exception {
+		byte[] body = ExampleTimetable.bytes();
+		given(this.shares.create(body)).willReturn(new SharedTimetable(ID, "{}", body.length, CREATED, EXPIRES));
+
+		this.mvc.perform(post("/api/shares").contentType(MediaType.APPLICATION_JSON).content(body).with((request) -> {
+			request.setRemoteAddr("203.0.113.7");
+			return request;
+		})).andExpect(status().isCreated());
+		then(this.rateLimiter).should().tryAcquire("203.0.113.7");
+	}
 
 	@Test
 	void sharingAnswersCreatedWithTheIdAndExpiry() throws Exception {

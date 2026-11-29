@@ -1,0 +1,12 @@
+# Routing for the hosted web app (Cloudflare Workers static assets). Read by
+# the host, not served.
+#
+# A share link is /shared/<id>, and the static export has one page for all of
+# them, shared/[id].html, which reads the id from the address. A 200 serves
+# that page at the link's own address instead of redirecting to it.
+#
+# The destination is the page's address with its brackets percent-encoded, as
+# the host itself names it: written as /shared/[id] (or with .html), the host
+# answers with a 307 to /shared/%5Bid%5D and the link's id is lost. Checked
+# against `wrangler dev`, which serves assets with the same code as the host.
+/shared/* /shared/%5Bid%5D 200
